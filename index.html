@@ -66,10 +66,25 @@
       transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, border-color 0.25s ease;
     }
 
-    .mag-card-interactive:hover {
-      transform: translateY(-2px);
-      box-shadow: var(--shadow-hover);
-      border-color: #DCD4C7;
+    @media (hover: hover) {
+      .mag-card-interactive:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-hover);
+        border-color: #DCD4C7;
+      }
+    }
+    .note-clamp { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    body.elder { font-size: 18px; }
+    body.elder .text-xs, body.elder .text-\[11px\] { font-size: 14px !important; }
+    body.elder .text-sm { font-size: 16px !important; }
+    body.elder .mag-btn { min-height: 48px; font-size: 15px; }
+    body.elder .nav-tab { font-size: 16px; padding: 15px 4px; }
+    body.elder .day-pill { font-size: 15px; padding: 12px 16px; }
+    @media print {
+      header, .mag-btn, button, nav, #toast { display: none !important; }
+      .tab-view { display: block !important; }
+      body { background: #fff; }
+      section { page-break-after: always; }
     }
 
     /* 顯眼的待訂提醒卡片 */
@@ -604,7 +619,7 @@
     @media (max-width: 639px) {
       .mag-btn { min-height: 42px; }
       .mag-input { font-size: 16px; padding: 11px 12px; }
-      .text-\[11px\] { font-size: 12px !important; }
+      .text-\[11px\], .text-\[10px\] { font-size: 12px !important; }
     }
   </style>
 </head>
@@ -620,7 +635,7 @@
           </div>
           <div class="truncate">
             <div id="header-title" class="font-zen text-sm sm:text-base font-bold leading-tight truncate text-[#3A3633]">2027 關西小旅行</div>
-            <div id="header-subtitle" class="text-[11px] text-[#7D7670] leading-tight truncate">京都・大阪・神戶</div>
+            <div id="header-subtitle" class="text-[11px] text-[#6B645E] leading-tight truncate">京都・大阪・神戶</div>
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
@@ -629,6 +644,7 @@
             <span id="sync-status-dot" class="w-2 h-2 rounded-full bg-[#C8963E] shrink-0"></span>
             <span id="sync-status-text">連線中</span>
           </button>
+          <button id="elder-btn" onclick="toggleElderMode()" class="mag-btn text-xs px-3 py-1.5 rounded-full shrink-0" title="放大字級與按鈕">大字</button>
           <button onclick="openBackupModal()" class="mag-btn text-xs px-3 py-1.5 rounded-full shrink-0">
             <span>備份</span>
           </button>
@@ -658,10 +674,10 @@
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <span id="home-date-badge" class="mag-badge badge-matcha font-zen">2027/03/16 – 03/21・關西小旅行</span>
-              <button onclick="openTripSettingsModal()" class="text-[11px] text-[#7D7670] hover:text-[#5B7F6A] underline cursor-pointer">編輯標題與日期</button>
+              <button onclick="openTripSettingsModal()" class="text-[11px] text-[#6B645E] hover:text-[#5B7F6A] underline cursor-pointer">編輯標題與日期</button>
             </div>
             <h1 id="home-title" onclick="openTripSettingsModal()" class="font-zen text-2xl sm:text-3xl font-bold leading-snug cursor-pointer text-[#3A3633] hover:text-[#5B7F6A] transition">2027 關西小旅行</h1>
-            <p id="home-subtitle" onclick="openTripSettingsModal()" class="text-xs sm:text-sm text-[#7D7670] mt-1 cursor-pointer">京都・大阪・神戶</p>
+            <p id="home-subtitle" onclick="openTripSettingsModal()" class="text-xs sm:text-sm text-[#6B645E] mt-1 cursor-pointer">京都・大阪・神戶</p>
           </div>
           <!-- 倒數計時 -->
           <button onclick="openTripSettingsModal()" class="text-left sm:text-right shrink-0 cursor-pointer bg-[#FCF1ED] border border-[#F2D2C7] rounded-2xl px-4 py-2.5">
@@ -834,13 +850,13 @@
                   <rect x="11" y="1" width="13" height="7" rx="1.5" fill="#FFFFFF" stroke="#4A748C" stroke-width="1" />
                   <rect x="14" y="3" width="3" height="3" fill="#CFE0EA" />
                   <rect x="19" y="3" width="3" height="3" fill="#CFE0EA" />
-                  <line x1="27" y1="8" x2="27" y2="-6" stroke="#7D7670" stroke-width="1.4" />
+                  <line x1="27" y1="8" x2="27" y2="-6" stroke="#6B645E" stroke-width="1.4" />
                   <path d="M27 -6 L36 4 L27 4 Z" fill="#FFFFFF" opacity="0.95" />
                 </g>
               </g>
 
               <!-- 軌道與可愛電車（外層固定 y=128 在軌道上，內層只做水平移動） -->
-              <line x1="0" y1="148" x2="640" y2="148" stroke="#7D7670" stroke-width="2.5" />
+              <line x1="0" y1="148" x2="640" y2="148" stroke="#6B645E" stroke-width="2.5" />
               <g transform="translate(0, 128)">
                 <g class="anim-train-x">
                   <rect x="0" y="0" width="94" height="17" rx="5" fill="#FFFFFF" stroke="#5B7F6A" stroke-width="1.6" />
@@ -900,7 +916,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-            <span class="text-[11px] text-[#7D7670]">支援上傳照片或直接 Ctrl+V / Cmd+V 貼上封面</span>
+            <span class="text-[11px] text-[#6B645E]">支援上傳照片或直接 Ctrl+V / Cmd+V 貼上封面</span>
             <label class="mag-btn text-xs px-3 py-1.5 rounded-full cursor-pointer">
               <span>更換封面照片</span>
               <input type="file" accept="image/*" class="hidden" onchange="handleCoverPhotoUpload(event)" />
@@ -913,7 +929,7 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <h2 class="font-zen text-base font-bold text-[#3A3633]">登機證・航班資訊</h2>
-          <span class="text-[11px] text-[#7D7670]">點擊機票即可編輯</span>
+          <span class="text-[11px] text-[#6B645E]">點擊機票即可編輯</span>
         </div>
         <div id="home-flights-list" class="grid gap-3.5"></div>
       </div>
@@ -934,22 +950,22 @@
       <div class="grid sm:grid-cols-2 gap-4">
         <div class="mag-card p-5">
           <div class="flex items-center justify-between mb-2">
-            <span class="text-xs font-medium text-[#7D7670]">全趟行程完成進度</span>
+            <span class="text-xs font-medium text-[#6B645E]">全趟行程完成進度</span>
             <span id="home-progress-text" class="font-zen text-sm font-bold text-[#5B7F6A]">0%</span>
           </div>
           <div class="progress-track mb-2">
             <div id="home-progress-bar" class="progress-fill" style="width:0%"></div>
           </div>
-          <div id="home-progress-sub" class="text-xs text-[#7D7670]">已完成 0 / 0 個行程</div>
+          <div id="home-progress-sub" class="text-xs text-[#6B645E]">已完成 0 / 0 個行程</div>
         </div>
 
         <div class="mag-card mag-card-interactive p-5 cursor-pointer" onclick="switchTab('budget')">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-xs font-medium text-[#7D7670]">行程預估總額</span>
+            <span class="text-xs font-medium text-[#6B645E]">行程預估總額</span>
             <span class="text-[11px] text-[#5B7F6A] font-medium">查看明細 →</span>
           </div>
           <div id="home-budget-orig" class="font-zen text-2xl font-bold mt-1 text-[#3A3633]">¥0</div>
-          <div id="home-budget-twd" class="text-xs text-[#7D7670] mt-0.5">約 NT$0（匯率 0.215）</div>
+          <div id="home-budget-twd" class="text-xs text-[#6B645E] mt-0.5">約 NT$0（匯率 0.215）</div>
         </div>
       </div>
     </section>
@@ -979,15 +995,20 @@
         <div class="progress-track">
           <div id="day-progress-bar" class="progress-fill" style="width:0%"></div>
         </div>
-        <div class="flex items-center justify-between mt-2.5 text-xs text-[#7D7670]">
+        <div class="flex items-center justify-between mt-2.5 text-xs text-[#6B645E]">
           <span id="day-summary-meta">共 0 項行程</span>
           <span class="flex items-center gap-3 shrink-0">
+            <button onclick="copyCurrentDay()" class="underline hover:text-[#5B7F6A] cursor-pointer">複製此日</button>
             <button onclick="openDayEditModal()" class="underline hover:text-[#5B7F6A] cursor-pointer">編輯此日</button>
             <button onclick="deleteCurrentDay()" id="btn-del-day" class="underline hover:text-[#C96A4B] cursor-pointer">刪除此日</button>
           </span>
         </div>
       </div>
 
+      <div class="flex gap-2">
+        <input id="itinerary-search" class="mag-input" placeholder="搜尋這天的行程..." oninput="state.itinerarySearch = this.value; renderItinerary();" />
+        <button id="day-route-btn" onclick="openDayRoute()" class="mag-btn mag-btn-primary text-xs px-4 shrink-0 rounded-2xl">今日路線</button>
+      </div>
       <!-- 時間軸卡片清單 -->
       <div id="itinerary-timeline" class="space-y-4"></div>
 
@@ -1001,10 +1022,11 @@
       <div class="mag-card p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-zen text-base font-bold text-[#3A3633]">願望清單＆餐廳候補</h2>
-          <p class="text-xs text-[#7D7670] mt-0.5">點擊卡片上的「＋排入行程」即可直接同步到每日行程備註或新增為獨立項目。</p>
+          <p class="text-xs text-[#6B645E] mt-0.5">點擊卡片上的「＋排入行程」即可直接同步到每日行程備註或新增為獨立項目。</p>
         </div>
         <button onclick="openWishModal()" class="mag-btn mag-btn-primary text-xs px-4 py-2 rounded-full">＋新增願望</button>
       </div>
+      <input id="wish-search" class="mag-input" placeholder="搜尋願望（名稱、區域、備註）..." oninput="state.wishSearch = this.value; renderWishlist();" />
       <div class="space-y-2">
         <div id="wish-city-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
         <div id="wish-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
@@ -1028,7 +1050,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-zen text-base font-bold text-[#3A3633]">住宿候補參考清單</h2>
-            <p class="text-[11px] text-[#7D7670] mt-0.5">比較價格與位置，每間都可直接開啟 Google 地圖，確定後可一鍵設為正式住宿。</p>
+            <p class="text-[11px] text-[#6B645E] mt-0.5">比較價格與位置，每間都可直接開啟 Google 地圖，確定後可一鍵設為正式住宿。</p>
           </div>
           <button onclick="openHotelCandidateModal()" class="mag-btn text-xs px-3 py-1.5 rounded-full">＋新增候補</button>
         </div>
@@ -1074,10 +1096,13 @@
             <option value="衣物穿搭">衣物穿搭</option>
             <option value="3C 充電">3C 充電</option>
             <option value="盥洗藥品">盥洗藥品</option>
+            <option value="其他用品">其他用品</option>
           </select>
+          <select id="pack-owner" class="mag-input sm:w-28 shrink-0"></select>
           <input id="pack-input" class="mag-input" placeholder="新增要帶的行李物品..." />
           <button type="submit" class="mag-btn mag-btn-primary text-xs px-4 shrink-0">新增</button>
         </form>
+        <input id="pack-search" class="mag-input" placeholder="搜尋打包項目..." oninput="state.packSearch = this.value; renderChecklist();" />
         <div id="pack-list" class="grid sm:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -1087,13 +1112,13 @@
       <div class="mag-card p-5 sm:p-6">
         <div class="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <div class="text-xs text-[#7D7670]">全趟行程預估總額（不含記帳，避免重複計算）</div>
+            <div class="text-xs text-[#6B645E]">全趟行程預估總額（不含記帳，避免重複計算）</div>
             <div id="budget-grand-orig" class="font-zen text-3xl font-bold mt-1 text-[#3A3633]">¥0</div>
-            <div id="budget-grand-twd" class="text-sm text-[#7D7670] mt-0.5">約 NT$0</div>
+            <div id="budget-grand-twd" class="text-sm text-[#6B645E] mt-0.5">約 NT$0</div>
           </div>
           <div class="flex flex-col items-end gap-2">
             <span id="budget-daily-avg" class="mag-badge badge-matcha font-zen">日均 ¥0</span>
-            <label class="text-xs text-[#7D7670] flex items-center gap-1.5">
+            <label class="text-xs text-[#6B645E] flex items-center gap-1.5">
               <span>匯率 1 JPY =</span>
               <input id="rate-inline-input" type="number" step="0.001" min="0.01" onchange="updateRateInline(this.value)" class="mag-input !w-20 !py-1 !px-2 text-xs text-right font-zen" />
               <span>TWD</span>
@@ -1107,13 +1132,13 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 class="font-zen text-base font-bold text-[#3A3633]">多人分帳計算機</h2>
-            <p class="text-[11px] text-[#7D7670] mt-0.5">依據下方「額外消費記帳」有指定付款人的項目自動結算</p>
+            <p class="text-[11px] text-[#6B645E] mt-0.5">依據下方「額外消費記帳」有指定付款人的項目自動結算</p>
           </div>
         </div>
 
         <!-- 旅伴成員編輯 -->
         <div>
-          <div class="text-xs text-[#7D7670] mb-1.5">旅伴成員</div>
+          <div class="text-xs text-[#6B645E] mb-1.5">旅伴成員</div>
           <div id="split-members-chips" class="flex flex-wrap items-center gap-1.5 mb-2"></div>
           <form onsubmit="addSplitMember(event)" class="flex gap-2">
             <input id="split-member-input" class="mag-input !py-2 text-xs" placeholder="新增旅伴名字（例：哥哥）" />
@@ -1159,11 +1184,11 @@
         <input type="hidden" id="item-id" />
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">時段</label>
+            <label class="text-xs text-[#6B645E] block mb-1">時段</label>
             <input id="item-time" class="mag-input" placeholder="09:00～11:00" required />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">分類</label>
+            <label class="text-xs text-[#6B645E] block mb-1">分類</label>
             <select id="item-cat" class="mag-input">
               <option value="景點">景點</option>
               <option value="美食">美食</option>
@@ -1175,12 +1200,12 @@
           </div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">標題／活動名稱</label>
+          <label class="text-xs text-[#6B645E] block mb-1">標題／活動名稱</label>
           <input id="item-title" class="mag-input" required />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">交通方式</label>
+            <label class="text-xs text-[#6B645E] block mb-1">交通方式</label>
             <select id="item-transport" class="mag-input">
               <option value="步行">步行</option>
               <option value="JR">JR</option>
@@ -1192,7 +1217,7 @@
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">費用 (JPY)</label>
+            <label class="text-xs text-[#6B645E] block mb-1">費用 (JPY)</label>
             <input id="item-cost" type="number" min="0" class="mag-input" value="0" />
           </div>
         </div>
@@ -1207,19 +1232,19 @@
           </label>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">備註筆記（交通細節、票價、預約時段）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">備註筆記（交通細節、票價、預約時段）</label>
           <textarea id="item-note" rows="3" class="mag-input" placeholder="輸入轉乘資訊、預約筆記..."></textarea>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">相關網址（自動轉成可點擊連結，一行一個）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">相關網址（自動轉成可點擊連結，一行一個）</label>
           <textarea id="item-links" rows="2" class="mag-input" placeholder="https://example.com"></textarea>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">購物清單／待買項目（一行一項，卡片內可打勾）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">購物清單／待買項目（一行一項，卡片內可打勾）</label>
           <textarea id="item-shopping" rows="2" class="mag-input" placeholder="例：神戶布丁&#10;藥妝店面膜"></textarea>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">行程照片（可上傳或按 Ctrl+V / Cmd+V 貼上）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">行程照片（可上傳或按 Ctrl+V / Cmd+V 貼上）</label>
           <div class="flex items-center gap-2">
             <label class="mag-btn text-xs px-3 py-1.5 rounded-full cursor-pointer">
               <span>選擇照片</span>
@@ -1245,11 +1270,11 @@
       </div>
       <form onsubmit="saveDayEdit(event)" class="space-y-3">
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">日期膠囊文字（上方那排按鈕顯示的）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">日期膠囊文字（上方那排按鈕顯示的）</label>
           <input id="day-label-input" class="mag-input" placeholder="例：3/16 京都" maxlength="20" />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">當日主題（顯示在 DAY 標籤旁邊）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">當日主題（顯示在 DAY 標籤旁邊）</label>
           <input id="day-subtitle-input" class="mag-input" placeholder="例：京都・嵐山與祇園" maxlength="40" />
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存</button>
@@ -1267,7 +1292,7 @@
       <form onsubmit="saveWeather(event)" class="space-y-3">
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">天氣圖示</label>
+            <label class="text-xs text-[#6B645E] block mb-1">天氣圖示</label>
             <select id="w-icon" class="mag-input">
               <option value="sun">晴天</option>
               <option value="cloud">多雲</option>
@@ -1276,16 +1301,16 @@
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">氣溫區間</label>
+            <label class="text-xs text-[#6B645E] block mb-1">氣溫區間</label>
             <input id="w-temp" class="mag-input" placeholder="7°C – 15°C" required />
           </div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">降雨機率／天氣簡述</label>
+          <label class="text-xs text-[#6B645E] block mb-1">降雨機率／天氣簡述</label>
           <input id="w-desc" class="mag-input" placeholder="晴時多雲・降雨機率 20%" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">穿搭建議</label>
+          <label class="text-xs text-[#6B645E] block mb-1">穿搭建議</label>
           <textarea id="w-outfit" rows="2" class="mag-input" required></textarea>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">更新天氣卡片</button>
@@ -1304,11 +1329,11 @@
         <input type="hidden" id="fl-id" />
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">類型</label>
+            <label class="text-xs text-[#6B645E] block mb-1">類型</label>
             <input id="fl-label" class="mag-input" placeholder="去程 / 回程" required />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">狀態</label>
+            <label class="text-xs text-[#6B645E] block mb-1">狀態</label>
             <select id="fl-status" class="mag-input">
               <option value="pending">待訂（亮顯）</option>
               <option value="confirmed">已確認</option>
@@ -1317,55 +1342,55 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">航空公司</label>
+            <label class="text-xs text-[#6B645E] block mb-1">航空公司</label>
             <input id="fl-airline" class="mag-input" placeholder="例：星宇航空 / 虎航" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">航班編號</label>
+            <label class="text-xs text-[#6B645E] block mb-1">航班編號</label>
             <input id="fl-flight-no" class="mag-input" placeholder="例：JX306" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">出發機場代碼</label>
+            <label class="text-xs text-[#6B645E] block mb-1">出發機場代碼</label>
             <input id="fl-dep-code" class="mag-input uppercase" placeholder="RMQ" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">抵達機場代碼</label>
+            <label class="text-xs text-[#6B645E] block mb-1">抵達機場代碼</label>
             <input id="fl-arr-code" class="mag-input uppercase" placeholder="UKB" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">出發機場名稱</label>
+            <label class="text-xs text-[#6B645E] block mb-1">出發機場名稱</label>
             <input id="fl-dep-name" class="mag-input" placeholder="臺中國際機場" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">抵達機場名稱</label>
+            <label class="text-xs text-[#6B645E] block mb-1">抵達機場名稱</label>
             <input id="fl-arr-name" class="mag-input" placeholder="神戶機場" />
           </div>
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">出發日期</label>
+            <label class="text-xs text-[#6B645E] block mb-1">出發日期</label>
             <input id="fl-date" class="mag-input" placeholder="3/13" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">起飛時間</label>
+            <label class="text-xs text-[#6B645E] block mb-1">起飛時間</label>
             <input id="fl-dep-time" class="mag-input" placeholder="09:00" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">抵達時間</label>
+            <label class="text-xs text-[#6B645E] block mb-1">抵達時間</label>
             <input id="fl-arr-time" class="mag-input" placeholder="12:30" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">航廈 / 登機門</label>
+            <label class="text-xs text-[#6B645E] block mb-1">航廈 / 登機門</label>
             <input id="fl-terminal" class="mag-input" placeholder="例：T1 / 提早2h報到" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">訂位代號 / 備註</label>
+            <label class="text-xs text-[#6B645E] block mb-1">訂位代號 / 備註</label>
             <input id="fl-note" class="mag-input" placeholder="例：PNR ABC123" />
           </div>
         </div>
@@ -1385,11 +1410,11 @@
         <input type="hidden" id="ht-id" />
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">住宿日期</label>
+            <label class="text-xs text-[#6B645E] block mb-1">住宿日期</label>
             <input id="ht-dates" class="mag-input" required />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">狀態</label>
+            <label class="text-xs text-[#6B645E] block mb-1">狀態</label>
             <select id="ht-status" class="mag-input">
               <option value="pending">待訂（亮顯）</option>
               <option value="confirmed">已確認</option>
@@ -1397,15 +1422,15 @@
           </div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">飯店名稱</label>
+          <label class="text-xs text-[#6B645E] block mb-1">飯店名稱</label>
           <input id="ht-name" class="mag-input" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">地址／交通</label>
+          <label class="text-xs text-[#6B645E] block mb-1">地址／交通</label>
           <input id="ht-address" class="mag-input" />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">訂單編號／備註</label>
+          <label class="text-xs text-[#6B645E] block mb-1">訂單編號／備註</label>
           <input id="ht-order" class="mag-input" />
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存住宿</button>
@@ -1424,7 +1449,7 @@
         <input type="hidden" id="hc-id" />
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">地區</label>
+            <label class="text-xs text-[#6B645E] block mb-1">地區</label>
             <select id="hc-city" class="mag-input">
               <option value="京都">京都</option>
               <option value="大阪">大阪</option>
@@ -1433,20 +1458,20 @@
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">詳細區域／站點</label>
+            <label class="text-xs text-[#6B645E] block mb-1">詳細區域／站點</label>
             <input id="hc-area" class="mag-input" placeholder="例：三宮・河原町・難波" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">每晚預算參考</label>
+            <label class="text-xs text-[#6B645E] block mb-1">每晚預算參考</label>
             <input id="hc-price" class="mag-input" placeholder="例：NT$3,200" />
           </div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">飯店名稱（將連動 Google 地圖）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">飯店名稱（將連動 Google 地圖）</label>
           <input id="hc-name" class="mag-input" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">優點／備註</label>
+          <label class="text-xs text-[#6B645E] block mb-1">優點／備註</label>
           <textarea id="hc-note" rows="2" class="mag-input" placeholder="例：離 JR 車站步行 3 分、可提前寄放行李"></textarea>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存候補飯店</button>
@@ -1465,7 +1490,7 @@
         <input type="hidden" id="ws-id" />
         <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">地區</label>
+            <label class="text-xs text-[#6B645E] block mb-1">地區</label>
             <select id="ws-city" class="mag-input">
               <option value="京都">京都</option>
               <option value="大阪">大阪</option>
@@ -1474,7 +1499,7 @@
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">分類</label>
+            <label class="text-xs text-[#6B645E] block mb-1">分類</label>
             <select id="ws-cat" class="mag-input">
               <option value="美食">美食</option>
               <option value="景點">景點</option>
@@ -1482,7 +1507,7 @@
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">狀態</label>
+            <label class="text-xs text-[#6B645E] block mb-1">狀態</label>
             <select id="ws-status" class="mag-input">
               <option value="normal">想去</option>
               <option value="pending">待訂（亮顯）</option>
@@ -1491,25 +1516,25 @@
           </div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">名稱</label>
+          <label class="text-xs text-[#6B645E] block mb-1">名稱</label>
           <input id="ws-name" class="mag-input" required />
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">詳細區域</label>
+            <label class="text-xs text-[#6B645E] block mb-1">詳細區域</label>
             <input id="ws-area" class="mag-input" />
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">預算參考</label>
+            <label class="text-xs text-[#6B645E] block mb-1">預算參考</label>
             <input id="ws-price" class="mag-input" />
           </div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">營業時間</label>
+          <label class="text-xs text-[#6B645E] block mb-1">營業時間</label>
           <input id="ws-hours" class="mag-input" />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">備註</label>
+          <label class="text-xs text-[#6B645E] block mb-1">備註</label>
           <textarea id="ws-note" rows="2" class="mag-input"></textarea>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存願望</button>
@@ -1528,15 +1553,15 @@
         <input type="hidden" id="sw-wish-id" />
         <div class="bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-3 text-xs">
           <div class="font-bold text-[#3A3633]" id="sw-wish-name"></div>
-          <div class="text-[#7D7670] mt-0.5" id="sw-wish-meta"></div>
+          <div class="text-[#6B645E] mt-0.5" id="sw-wish-meta"></div>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">選擇日期</label>
+          <label class="text-xs text-[#6B645E] block mb-1">選擇日期</label>
           <select id="sw-day-idx" class="mag-input" onchange="refreshSyncWishItems()"></select>
           <p id="sw-city-hint" class="text-[11px] mt-1"></p>
         </div>
         <div id="sw-time-wrap">
-          <label class="text-xs text-[#7D7670] block mb-1">排入時段</label>
+          <label class="text-xs text-[#6B645E] block mb-1">排入時段</label>
           <select id="sw-time" class="mag-input">
             <option value="待排定">待排定</option>
             <option value="08:00">早餐 08:00</option>
@@ -1548,14 +1573,14 @@
           </select>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">同步方式</label>
+          <label class="text-xs text-[#6B645E] block mb-1">同步方式</label>
           <select id="sw-mode" class="mag-input" onchange="toggleSyncWishTarget()">
             <option value="note">附加到某個行程的「備註」裡</option>
             <option value="new">新增為這天的「獨立行程」</option>
           </select>
         </div>
         <div id="sw-target-wrap">
-          <label class="text-xs text-[#7D7670] block mb-1">要加到哪個行程的備註？</label>
+          <label class="text-xs text-[#6B645E] block mb-1">要加到哪個行程的備註？</label>
           <select id="sw-target-item" class="mag-input"></select>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">同步到行程</button>
@@ -1573,21 +1598,21 @@
       <form onsubmit="savePrep(event)" class="space-y-3">
         <input type="hidden" id="pr-id" />
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">提醒內容</label>
+          <label class="text-xs text-[#6B645E] block mb-1">提醒內容</label>
           <input id="pr-text" class="mag-input" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">搶訂／截止日期（選填）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">搶訂／截止日期（選填）</label>
           <input id="pr-due" type="date" class="mag-input" />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">連結到每日行程（選填）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">連結到每日行程（選填）</label>
           <select id="pr-day" class="mag-input" onchange="refreshPrepItems()"></select>
         </div>
         <div id="pr-item-wrap">
-          <label class="text-xs text-[#7D7670] block mb-1">連結哪一項行程？</label>
+          <label class="text-xs text-[#6B645E] block mb-1">連結哪一項行程？</label>
           <select id="pr-item" class="mag-input"></select>
-          <p class="text-[11px] text-[#7D7670] mt-1">連結後：勾選完成會自動取消該行程的「待訂」標籤，取消勾選則自動恢復。</p>
+          <p class="text-[11px] text-[#6B645E] mt-1">連結後：勾選完成會自動取消該行程的「待訂」標籤，取消勾選則自動恢復。</p>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存提醒</button>
       </form>
@@ -1605,7 +1630,7 @@
         <input type="hidden" id="ex-id" />
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">分類</label>
+            <label class="text-xs text-[#6B645E] block mb-1">分類</label>
             <select id="ex-cat" class="mag-input">
               <option value="美食">美食</option>
               <option value="購物">購物</option>
@@ -1616,20 +1641,33 @@
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">金額 (JPY)</label>
-            <input id="ex-amount" type="number" min="0" class="mag-input" required />
+            <label class="text-xs text-[#6B645E] block mb-1">金額</label>
+            <div class="flex gap-1.5">
+              <input id="ex-amount" type="number" min="0" class="mag-input" required />
+              <select id="ex-currency" class="mag-input !w-24 shrink-0">
+                <option value="JPY">JPY ¥</option>
+                <option value="TWD">TWD NT$</option>
+              </select>
+            </div>
           </div>
         </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label class="text-xs text-[#6B645E] block mb-1">日期</label>
+            <input id="ex-date" type="date" class="mag-input" />
+          </div>
+          <div></div>
+        </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">項目說明</label>
+          <label class="text-xs text-[#6B645E] block mb-1">項目說明</label>
           <input id="ex-title" class="mag-input" placeholder="例：Outlet 伴手禮、便利商店宵夜" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">誰先墊錢（付款人）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">誰先墊錢（付款人）</label>
           <select id="ex-payer" class="mag-input"></select>
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1.5">誰要一起分（勾選參與分攤者）</label>
+          <label class="text-xs text-[#6B645E] block mb-1.5">誰要一起分（勾選參與分攤者）</label>
           <div id="ex-participants" class="flex flex-wrap gap-2 bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-3"></div>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存記帳</button>
@@ -1646,23 +1684,23 @@
       </div>
       <form onsubmit="saveTripSettings(event)" class="space-y-3">
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">旅程標題</label>
+          <label class="text-xs text-[#6B645E] block mb-1">旅程標題</label>
           <input id="ts-title" type="text" class="mag-input" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">副標題</label>
+          <label class="text-xs text-[#6B645E] block mb-1">副標題</label>
           <input id="ts-subtitle" type="text" class="mag-input" />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">日期區間標籤</label>
+          <label class="text-xs text-[#6B645E] block mb-1">日期區間標籤</label>
           <input id="ts-date-range" type="text" class="mag-input" />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">出發日期（用於倒數）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">出發日期（用於倒數）</label>
           <input id="ts-date" type="date" class="mag-input" required />
         </div>
         <div>
-          <label class="text-xs text-[#7D7670] block mb-1">匯率（1 JPY = ? TWD）</label>
+          <label class="text-xs text-[#6B645E] block mb-1">匯率（1 JPY = ? TWD）</label>
           <input id="ts-rate" type="number" step="0.001" min="0.01" class="mag-input" required />
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存設定</button>
@@ -1677,8 +1715,10 @@
         <h3 class="font-zen text-base font-bold">資料備份與匯出</h3>
         <button onclick="closeModal('backup-modal')" class="mag-btn px-3 py-1 text-xs rounded-full">關閉</button>
       </div>
-      <p class="text-xs text-[#7D7670] mb-4">所有修改都會即時同步至 Firebase 雲端並快取於瀏覽器；您也可下載 CSV（相容 Excel）或 JSON 完整備份。</p>
+      <p class="text-xs text-[#6B645E] mb-4">所有修改都會即時同步至 Firebase 雲端並快取於瀏覽器；您也可下載 CSV（相容 Excel）或 JSON 完整備份。</p>
       <div class="space-y-2.5">
+        <button onclick="shareTrip()" class="mag-btn w-full py-3 text-sm">分享行程連結給家人</button>
+        <button onclick="window.print()" class="mag-btn w-full py-3 text-sm">列印行程表（紙本備份）</button>
         <button onclick="exportCSV()" class="mag-btn w-full py-3 text-sm">下載 Excel CSV 行程表</button>
         <button onclick="exportJSON()" class="mag-btn w-full py-3 text-sm">下載完整 JSON 備份檔</button>
         <label class="mag-btn w-full py-3 text-sm cursor-pointer">
@@ -1694,7 +1734,7 @@
   <div id="photo-modal" class="modal-backdrop" onclick="backdropClose(event, 'photo-modal')">
     <div class="modal-sheet anim-fade-up !p-3 text-center">
       <div class="flex justify-between items-center mb-2 px-1">
-        <span class="text-xs text-[#7D7670]">照片預覽</span>
+        <span class="text-xs text-[#6B645E]">照片預覽</span>
         <button onclick="closeModal('photo-modal')" class="mag-btn px-3 py-1 text-xs rounded-full">關閉</button>
       </div>
       <img id="photo-modal-img" src="" alt="放大照片" class="w-full max-h-[75vh] object-contain rounded-xl border border-[#EAE5DC] bg-[#FAF8F4]" />
@@ -1862,7 +1902,7 @@
       '美食': { badge: 'badge-terra', color: '#C96A4B' },
       '交通': { badge: 'badge-blue', color: '#4A748C' },
       '購物': { badge: 'badge-gold', color: '#C8963E' },
-      '住宿': { badge: 'badge-neutral', color: '#7D7670' },
+      '住宿': { badge: 'badge-neutral', color: '#6B645E' },
       '其他': { badge: 'badge-neutral', color: '#9E968E' }
     };
 
@@ -2044,7 +2084,7 @@
       };
     }
 
-    let state = { data: null, tab: 'home', dayIdx: 0, wishFilter: '全部', wishCity: '全部地區', hotelCity: '全部地區' };
+    let state = { data: null, tab: 'home', dayIdx: 0, wishFilter: '全部', wishCity: '全部地區', hotelCity: '全部地區', wishSearch: '', itinerarySearch: '', packSearch: '' };
 
     function loadData() {
       try {
@@ -2167,11 +2207,50 @@
     function esc(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
+    let toastTimer = null, undoSnapshot = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
       el.classList.add('show');
-      setTimeout(() => el.classList.remove('show'), 2200);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+    function showUndoToast(msg) {
+      undoSnapshot = JSON.stringify(state.data);
+      const el = document.getElementById('toast');
+      el.innerHTML = `${esc(msg)} <button onclick="undoDelete()" style="margin-left:10px;font-weight:700;text-decoration:underline;color:#F6DFB1;cursor:pointer;background:none;border:none;font-size:13px;">復原</button>`;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.classList.remove('show'); undoSnapshot = null; }, 6000);
+    }
+    function undoDelete() {
+      if (!undoSnapshot) return;
+      state.data = JSON.parse(undoSnapshot);
+      undoSnapshot = null;
+      ensureDefaults(); saveData(); renderAll();
+      document.getElementById('toast').classList.remove('show');
+      showToast('已復原');
+    }
+    function toggleElderMode() {
+      const on = document.body.classList.toggle('elder');
+      try { localStorage.setItem('elder_mode', on ? '1' : ''); } catch {}
+      document.getElementById('elder-btn').classList.toggle('mag-btn-primary', on);
+      showToast(on ? '大字模式開啟' : '大字模式關閉');
+    }
+    async function shareTrip() {
+      const data = { title: state.data.trip.title, text: `${state.data.trip.title}｜${state.data.trip.dateRange || ''}`, url: location.href };
+      if (navigator.share) { try { await navigator.share(data); } catch {} }
+      else {
+        try { await navigator.clipboard.writeText(location.href); showToast('連結已複製，貼給家人即可'); }
+        catch { showToast(location.href); }
+      }
+    }
+    function openDayRoute() {
+      const day = state.data.days[state.dayIdx];
+      const stops = (day ? day.items : []).map(i => i.title).filter(Boolean);
+      if (!stops.length) { showToast('這天還沒有行程'); return; }
+      const url = 'https://www.google.com/maps/dir/' + stops.map(t => encodeURIComponent(t)).join('/');
+      window.open(url, '_blank', 'noopener');
     }
     function openModal(id) {
       document.getElementById(id).classList.add('open');
@@ -2238,7 +2317,7 @@
       const targetDate = new Date(trip.startDate + 'T00:00:00');
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const diff = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
-      document.getElementById('countdown-display').textContent = diff > 0 ? `${diff} 天` : diff === 0 ? '就是今天' : `已出發 ${Math.abs(diff)} 天`;
+      document.getElementById('countdown-display').textContent = diff > 0 ? `${diff} 天` : diff === 0 ? '就是今天' : Math.abs(diff) <= state.data.days.length ? `旅程第 ${Math.abs(diff) + 1} 天` : '旅程已結束';
 
       // 登機證機票造型卡片
       // 登機證機票造型卡片（升級分欄版）
@@ -2271,12 +2350,12 @@
                   <div class="text-left min-w-0">
                     <div class="ticket-field-label">From・出發</div>
                     <div class="font-zen text-4xl font-bold leading-none text-[#3A3633] tracking-wide mt-1">${esc(depCode)}</div>
-                    <div class="text-[11px] text-[#7D7670] mt-1.5 truncate max-w-[120px]">${esc(depName)}</div>
+                    <div class="text-[11px] text-[#6B645E] mt-1.5 truncate max-w-[120px]">${esc(depName)}</div>
                     <div class="font-zen text-base font-bold ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-0.5">${esc(depTime)}</div>
                   </div>
 
                   <div class="flex-1 flex flex-col items-center px-1 min-w-[70px]">
-                    <span class="text-[10px] font-zen font-bold tracking-widest text-[#7D7670] mb-1">${esc(fDate)}</span>
+                    <span class="text-[10px] font-zen font-bold tracking-widest text-[#6B645E] mb-1">${esc(fDate)}</span>
                     <div class="w-full flex items-center gap-1">
                       <span class="w-1.5 h-1.5 rounded-full bg-[#C9C0B4] shrink-0"></span>
                       <div class="flex-1 border-t-[1.5px] border-dashed border-[#C9C0B4]"></div>
@@ -2292,11 +2371,11 @@
                   <div class="text-right min-w-0">
                     <div class="ticket-field-label">To・抵達</div>
                     <div class="font-zen text-4xl font-bold leading-none text-[#3A3633] tracking-wide mt-1">${esc(arrCode)}</div>
-                    <div class="text-[11px] text-[#7D7670] mt-1.5 truncate max-w-[120px] ml-auto">${esc(arrName)}</div>
+                    <div class="text-[11px] text-[#6B645E] mt-1.5 truncate max-w-[120px] ml-auto">${esc(arrName)}</div>
                     <div class="font-zen text-base font-bold ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-0.5">${esc(arrTime)}</div>
                   </div>
                 </div>
-                ${f.note ? `<div class="text-[11px] text-[#7D7670] mt-3 pt-2.5 border-t border-dotted border-[#E4DCCF] truncate">${esc(f.note)}</div>` : ''}
+                ${f.note ? `<div class="text-[11px] text-[#6B645E] mt-3 pt-2.5 border-t border-dotted border-[#E4DCCF] truncate">${esc(f.note)}</div>` : ''}
               </div>
 
               <span class="ticket-notch-t"></span>
@@ -2310,7 +2389,7 @@
                   <div class="hidden sm:block"><div class="ticket-field-label">Airline</div><div class="ticket-field-value truncate">${esc(airline)}</div></div>
                 </div>
                 <div class="ticket-barcode mt-3"></div>
-                <div class="text-center text-[10px] tracking-[0.3em] text-[#7D7670] mt-1.5 font-mono">${esc(depCode)}-${esc(arrCode)} ${esc(fDate)}</div>
+                <div class="text-center text-[10px] tracking-[0.3em] text-[#6B645E] mt-1.5 font-mono">${esc(depCode)}-${esc(arrCode)} ${esc(fDate)}</div>
                 <div class="text-center text-[10px] underline ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-1">點擊編輯</div>
               </div>
             </div>
@@ -2325,7 +2404,14 @@
         if (it.pending) pendingItems.push({ type: `D${dIdx + 1}`, title: it.title, action: `jumpToDay(${dIdx})` });
       }));
       wishlist.forEach(w => { if (w.status === 'pending') pendingItems.push({ type: '願望', title: w.name, action: `switchTab('wishlist')` }); });
-      (state.data.prep || []).forEach(p => { if (!p.done) pendingItems.push({ type: '票券', title: p.text, action: `switchTab('prep')` }); });
+      const todayStr2 = new Date().toLocaleDateString('en-CA');
+      const in7 = new Date(Date.now() + 7 * 86400000).toLocaleDateString('en-CA');
+      (state.data.prep || []).forEach(p => {
+        if (p.done) return;
+        const urgent = p.dueDate && p.dueDate <= in7;
+        pendingItems.push({ type: urgent ? '搶訂' : '票券', title: p.text, action: `switchTab('prep')`, urgent, due: p.dueDate || '9999' });
+      });
+      pendingItems.sort((a, b) => (b.urgent - a.urgent) || String(a.due || '9999').localeCompare(String(b.due || '9999')));
 
       const wrap = document.getElementById('home-pending-wrapper');
       document.getElementById('home-pending-count').textContent = `${pendingItems.length} 項待處理`;
@@ -2393,6 +2479,15 @@
         </div>
       `;
 
+      fetchRealWeather(day).then(real => {
+        if (!real || state.data.days[state.dayIdx] !== day) return;
+        const el = document.getElementById('day-weather-card');
+        if (!el) return;
+        el.className = `rounded-2xl p-4 weather-${real.icon}`;
+        el.innerHTML = el.innerHTML
+          .replace(/<span class="font-zen text-lg font-bold text-\[#3A3633\]">[^<]*<\/span>/, `<span class="font-zen text-lg font-bold text-[#3A3633]">${esc(real.temp)}</span>`)
+          .replace(/<span class="mag-badge bg-white\/80 text-\[#3A3633\] border-white">[^<]*<\/span>/, `<span class="mag-badge bg-white/80 text-[#3A3633] border-white">${esc(real.desc)}</span>`);
+      });
       const total = day.items.length;
       const done = day.items.filter(i => i.done).length;
       const pct = total ? Math.round((done / total) * 100) : 0;
@@ -2406,11 +2501,18 @@
 
       const tl = document.getElementById('itinerary-timeline');
       if (total === 0) {
-        tl.innerHTML = `<div class="mag-card p-8 text-center text-sm text-[#7D7670]">這天還沒有安排行程，點擊下方按鈕新增。</div>`;
+        tl.innerHTML = `<div class="mag-card p-8 text-center text-sm text-[#6B645E]">這天還沒有安排行程，點擊下方按鈕新增。</div>`;
         return;
       }
 
-      tl.innerHTML = day.items.map((it, idx) => {
+      const ikw = (state.itinerarySearch || '').trim().toLowerCase();
+      const visibleItems = day.items.map((it, idx) => ({ it, idx }))
+        .filter(({ it }) => !ikw || `${it.title} ${it.note || ''}`.toLowerCase().includes(ikw));
+      if (visibleItems.length === 0) {
+        tl.innerHTML = `<div class="mag-card p-8 text-center text-sm text-[#6B645E]">找不到符合「${esc(state.itinerarySearch)}」的行程。</div>`;
+        return;
+      }
+      tl.innerHTML = visibleItems.map(({ it, idx }) => {
         const isLast = idx === total - 1;
         const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(it.title)}`;
         const catMeta = CAT_META[it.cat] || CAT_META['其他'];
@@ -2422,11 +2524,11 @@
         const shopDoneMap = it.shoppingDone || {};
         const shopHtml = shopArr.length ? `
           <div class="mt-2.5 space-y-1.5 bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-3">
-            <div class="text-[11px] font-medium text-[#7D7670]">購物／待買清單</div>
+            <div class="text-[11px] font-medium text-[#6B645E]">購物／待買清單</div>
             ${shopArr.map((txt, sIdx) => `
               <label class="flex items-center gap-2 text-xs cursor-pointer">
-                <input type="checkbox" ${shopDoneMap[txt] ? 'checked' : ''} onchange="toggleItemShoppingDone('${it.id}', ${sIdx})" class="mag-check !w-4 !h-4 !min-w-[16px]" />
-                <span class="${shopDoneMap[txt] ? 'line-through text-[#7D7670]' : ''}">${esc(txt)}</span>
+                <input type="checkbox" ${shopDoneMap[txt] ? 'checked' : ''} onchange="toggleItemShoppingDone('${it.id}', ${sIdx})" class="mag-check" />
+                <span class="${shopDoneMap[txt] ? 'line-through text-[#6B645E]' : ''}">${esc(txt)}</span>
               </label>
             `).join('')}
           </div>
@@ -2439,20 +2541,20 @@
               ${!isLast ? `<div class="timeline-line"></div>` : ''}
             </div>
 
-            <article class="flex-1 min-w-0 ${it.pending ? 'mag-card-pending' : 'mag-card'} mag-card-interactive p-4 ${it.done ? 'opacity-65' : ''}">
+            <article draggable="true" ondragstart="dragItemStart(event, ${idx})" ondragover="event.preventDefault()" ondrop="dropItem(event, ${idx})" class="flex-1 min-w-0 ${it.pending ? 'mag-card-pending' : 'mag-card'} mag-card-interactive p-4 ${it.done ? 'opacity-65' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="font-zen text-xs font-bold text-[#7D7670]">${esc(it.time)}</span>
+                  <span class="font-zen text-xs font-bold text-[#6B645E]">${esc(it.time)}</span>
                   <span class="mag-badge ${catMeta.badge}">${esc(it.cat || '景點')}</span>
                   ${it.transport ? `<span class="mag-badge badge-blue">${esc(it.transport)}</span>` : ''}
                   ${it.must ? `<span class="mag-badge badge-terra">必去</span>` : ''}
                   ${it.pending ? `<span class="mag-badge badge-terra-solid">待訂</span>` : ''}
                   ${it.wishId ? `<span class="mag-badge badge-blue">願望清單</span>` : ''}
                 </div>
-                ${it.cost > 0 ? `<span class="font-zen text-xs font-bold text-[#3A3633]">¥${fmt(it.cost)} <span class="text-[11px] font-normal text-[#7D7670]">(NT$${fmt(toTWD(it.cost))})</span></span>` : ''}
+                ${it.cost > 0 ? `<span class="font-zen text-xs font-bold text-[#3A3633]">¥${fmt(it.cost)} <span class="text-[11px] font-normal text-[#6B645E]">(NT$${fmt(toTWD(it.cost))})</span></span>` : ''}
               </div>
 
-              <h3 class="text-base font-bold leading-snug ${it.done ? 'line-through text-[#7D7670]' : 'text-[#3A3633]'}">${esc(it.title)}</h3>
+              <h3 class="text-base font-bold leading-snug ${it.done ? 'line-through text-[#6B645E]' : 'text-[#3A3633]'}">${esc(it.title)}</h3>
               ${it.photo ? `<img src="${esc(it.photo)}" alt="行程照片" onclick="openPhotoPreview(this.src)" class="w-full max-h-48 object-cover rounded-xl border border-[#EAE5DC] mt-2.5 cursor-pointer" />` : ''}
               ${it.note ? `<p class="text-xs text-[#6B645E] bg-[#FAF8F4] border-l-2 border-[#C8963E]/60 pl-3 py-2 mt-2.5 rounded-r-lg leading-relaxed break-words whitespace-pre-line">${esc(it.note)}</p>` : ''}
               ${linkHtml ? `<div class="mt-2 space-y-1">${linkHtml}</div>` : ''}
@@ -2463,6 +2565,7 @@
                 <div class="flex items-center gap-1">
                   <button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="mag-btn text-xs px-2 py-1 rounded-lg disabled:opacity-30">↑</button>
                   <button onclick="moveItem(${idx}, 1)" ${idx === total - 1 ? 'disabled' : ''} class="mag-btn text-xs px-2 py-1 rounded-lg disabled:opacity-30">↓</button>
+                  <button onclick="copyItem('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">複製</button>
                   <button onclick="openItemModal('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">編輯</button>
                   <button onclick="deleteItem('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
                 </div>
@@ -2544,6 +2647,35 @@
       saveData(); renderItinerary();
     }
 
+    let dragIdx = null;
+    function dragItemStart(e, idx) { dragIdx = idx; e.dataTransfer.effectAllowed = 'move'; }
+    function dropItem(e, idx) {
+      e.preventDefault();
+      if (dragIdx === null || dragIdx === idx) return;
+      const items = state.data.days[state.dayIdx].items;
+      const [moved] = items.splice(dragIdx, 1);
+      items.splice(idx, 0, moved);
+      dragIdx = null;
+      saveData(); renderItinerary();
+    }
+    function copyItem(id) {
+      const items = state.data.days[state.dayIdx].items;
+      const src = items.find(i => i.id === id);
+      if (!src) return;
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.id = uid('it-'); delete copy.wishId; copy.done = false;
+      items.splice(items.indexOf(src) + 1, 0, copy);
+      saveData(); renderItinerary(); showToast('已複製行程');
+    }
+    function copyCurrentDay() {
+      const src = state.data.days[state.dayIdx];
+      const copy = JSON.parse(JSON.stringify(src));
+      copy.label = src.label + ' 複製';
+      copy.subtitle = (src.subtitle || '') + '（複製）';
+      copy.items.forEach(i => { i.id = uid('it-'); delete i.wishId; i.done = false; });
+      state.data.days.splice(state.dayIdx + 1, 0, copy);
+      saveData(); renderAll(); showToast('已複製整天行程');
+    }
     function moveItem(idx, dir) {
       const arr = state.data.days[state.dayIdx].items;
       const t = idx + dir;
@@ -2626,16 +2758,58 @@
 
     function deleteItem(id) {
       const it = state.data.days[state.dayIdx].items.find(i => i.id === id);
-      if (!confirm(it && it.wishId ? '確定要刪除這個行程嗎？對應的願望會回到「想去」狀態。' : '確定要刪除這個行程嗎？')) return;
+      showUndoToast('已刪除行程');
       if (it && it.wishId) {
         const w = state.data.wishlist.find(x => x.id === it.wishId);
         if (w && w.linkedItemId === id) clearWishLink(w);
       }
       (state.data.prep || []).forEach(p => { if (p.linkedItemId === id) delete p.linkedItemId; });
       state.data.days[state.dayIdx].items = state.data.days[state.dayIdx].items.filter(i => i.id !== id);
-      saveData(); renderAll(); showToast('已刪除行程');
+      saveData(); renderAll();
     }
 
+    const CITY_COORDS = { '京都': [35.0116, 135.7681], '大阪': [34.6937, 135.5023], '神戶': [34.6901, 135.1956] };
+    const weatherCache = {};
+    async function fetchRealWeather(day) {
+      const m = `${day.label} ${day.subtitle || ''}`.match(/(\d{1,2})\/(\d{1,2})/);
+      const city = Object.keys(CITY_COORDS).find(c => `${day.label} ${day.subtitle || ''}`.includes(c));
+      if (!m || !city) return null;
+      const year = (state.data.trip.startDate || '2027-03-16').slice(0, 4);
+      const dateStr = `${year}-${String(m[1]).padStart(2, '0')}-${String(m[2]).padStart(2, '0')}`;
+      const daysAhead = Math.round((new Date(dateStr) - new Date(new Date().toLocaleDateString('en-CA'))) / 86400000);
+      if (daysAhead < 0 || daysAhead > 15) return null;
+      const key = city + dateStr;
+      if (weatherCache[key]) return weatherCache[key];
+      try {
+        const [lat, lon] = CITY_COORDS[city];
+        const res = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTokyo&start_date=${dateStr}&end_date=${dateStr}`);
+        const j = await res.json();
+        const d = j.daily;
+        if (!d || !d.time || !d.time.length) return null;
+        const code = d.weather_code[0];
+        const icon = code >= 51 ? 'rain' : code >= 2 ? 'cloud' : code === 1 ? 'breeze' : 'sun';
+        const descMap = { sun: '晴', breeze: '晴時多雲', cloud: '多雲', rain: '有雨' };
+        const out = { icon, temp: `${Math.round(d.temperature_2m_min[0])}°C – ${Math.round(d.temperature_2m_max[0])}°C`,
+          desc: `${city}預報・${descMap[icon]}${d.precipitation_probability_max?.[0] != null ? `・降雨機率 ${d.precipitation_probability_max[0]}%` : ''}` };
+        weatherCache[key] = out;
+        return out;
+      } catch { return null; }
+    }
+    async function autoUpdateRate() {
+      try {
+        const last = Number(localStorage.getItem('rate_updated_at') || 0);
+        if (Date.now() - last < 12 * 3600000) return;
+        const res = await fetch('https://api.frankfurter.app/latest?from=JPY&to=TWD');
+        const j = await res.json();
+        const r = j && j.rates && j.rates.TWD;
+        if (r && state.data && Math.abs(r - state.data.trip.rate) > 0.0005) {
+          state.data.trip.rate = Math.round(r * 1000) / 1000;
+          saveData(); renderAll();
+          showToast(`匯率已自動更新為 ${state.data.trip.rate}`);
+        }
+        localStorage.setItem('rate_updated_at', String(Date.now()));
+      } catch {}
+    }
     function openWeatherModal() {
       const w = state.data.days[state.dayIdx].weather;
       document.getElementById('w-icon').value = w.icon;
@@ -2700,7 +2874,7 @@ function openFlightModal(id) {
     // ==================== 願望清單＆同步到行程 ====================
     const WISH_CITIES = ['京都', '大阪', '神戶', '其他'];
     const WISH_CATS = ['美食', '景點', '購物'];
-    const WISH_CITY_COLORS = { '京都': '#5B7F6A', '大阪': '#4A748C', '神戶': '#C96A4B', '其他': '#7D7670' };
+    const WISH_CITY_COLORS = { '京都': '#5B7F6A', '大阪': '#4A748C', '神戶': '#C96A4B', '其他': '#6B645E' };
     function wishCityOf(w) {
       if (w.city && WISH_CITIES.includes(w.city)) return w.city;
       const text = `${w.area || ''} ${w.name || ''}`;
@@ -2763,10 +2937,14 @@ function openFlightModal(id) {
           return `<button onclick="setWishFilter('${cat}')" class="day-pill ${active ? 'active' : ''}">${cat} <span class="opacity-70 text-[10px]">${n}</span></button>`;
         }).join('');
 
-      const list = inCity.filter(w => state.wishFilter === '全部' || w.cat === state.wishFilter);
+      const kw = (state.wishSearch || '').trim().toLowerCase();
+      const list = inCity
+        .filter(w => state.wishFilter === '全部' || w.cat === state.wishFilter)
+        .filter(w => !kw || `${w.name} ${w.area || ''} ${w.note || ''}`.toLowerCase().includes(kw))
+        .sort((a, b) => (a.status === 'done') - (b.status === 'done'));
       const container = document.getElementById('wishlist-container');
       if (list.length === 0) {
-        container.innerHTML = `<div class="mag-card p-6 text-center text-sm text-[#7D7670]">這個地區／分類目前沒有願望項目，點上方「＋新增願望」加入吧。</div>`;
+        container.innerHTML = `<div class="mag-card p-6 text-center text-sm text-[#6B645E]">這個地區／分類目前沒有願望項目，點上方「＋新增願望」加入吧。</div>`;
         return;
       }
       const cardHtml = w => {
@@ -2786,8 +2964,8 @@ function openFlightModal(id) {
                 ${(() => { const lk = findWishLink(w); return lk ? `<span class="mag-badge badge-blue">已排入 ${esc(lk.day.label)}</span>` : ''; })()}
               </div>
               <h3 class="text-sm font-bold leading-snug mb-1">${esc(w.name)}</h3>
-              <div class="text-xs text-[#7D7670] mb-2">${esc(w.hours || '')} ${w.price ? '・' + esc(w.price) : ''}</div>
-              ${w.note ? `<p class="text-xs text-[#7D7670] bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-2.5 leading-relaxed">${esc(w.note)}</p>` : ''}
+              <div class="text-xs text-[#6B645E] mb-2">${esc(w.hours || '')} ${w.price ? '・' + esc(w.price) : ''}</div>
+              ${w.note ? `<p class="note-clamp text-xs text-[#6B645E] bg-[#FAF8F4] border border-[#EAE5DC] rounded-xl p-2.5 leading-relaxed">${esc(w.note)}</p>` : ''}
             </div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2.5 border-t border-[#F0ECE4]">
               <div class="flex gap-1.5">
@@ -3001,7 +3179,7 @@ function openFlightModal(id) {
     function deleteWish(id) {
       const w = state.data.wishlist.find(x => x.id === id);
       const link = w && findWishLink(w);
-      if (!confirm(link ? '確定要刪除這個願望項目嗎？每日行程裡排入的那一項也會一起移除。' : '確定要刪除這個願望項目嗎？')) return;
+      showUndoToast('已刪除願望項目');
       if (link) {
         if (w.linkedMode === 'note') {
           link.item.note = (link.item.note || '').replace(w.linkedSummary || '', '').replace(/\n{2,}/g, '\n').trim();
@@ -3010,7 +3188,7 @@ function openFlightModal(id) {
         }
       }
       state.data.wishlist = state.data.wishlist.filter(x => x.id !== id);
-      saveData(); renderAll(); showToast('已刪除願望項目');
+      saveData(); renderAll();
     }
 
     function setHotelCity(city) { state.hotelCity = city; renderChecklist(); }
@@ -3026,17 +3204,17 @@ function openFlightModal(id) {
             <div onclick="openHotelModal('${h.id}')" class="cursor-pointer">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="mag-badge ${isP ? 'badge-terra-solid' : 'badge-matcha'}">${isP ? '待訂' : '已確認'}</span>
-                <span class="text-[11px] text-[#7D7670] underline">編輯</span>
+                <span class="text-[11px] text-[#6B645E] underline">編輯</span>
               </div>
               <div class="font-zen text-sm font-bold">${esc(h.name)}</div>
-              <div class="text-xs text-[#7D7670] mt-1">${esc(h.dates)}・${esc(h.address)}</div>
-              <div class="text-xs text-[#7D7670] mt-1">訂單：${esc(h.order || '未填')}</div>
+              <div class="text-xs text-[#6B645E] mt-1">${esc(h.dates)}・${esc(h.address)}</div>
+              <div class="text-xs text-[#6B645E] mt-1">訂單：${esc(h.order || '未填')}</div>
             </div>
             <div class="mt-3 pt-2 border-t border-[#EAE5DC]/70 flex items-center justify-between">
               <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="mag-btn text-xs px-3 py-1 rounded-full text-[#4A748C]">地圖定位</a>
               <span class="flex gap-3">
-                <button onclick="openHotelModal('${h.id}')" class="text-[11px] text-[#7D7670] underline cursor-pointer py-2">修改資訊</button>
-                <button onclick="deleteHotel('${h.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer py-2">刪除</button>
+                <button onclick="openHotelModal('${h.id}')" class="text-[11px] text-[#6B645E] underline cursor-pointer py-2">修改資訊</button>
+                <button onclick="deleteHotel('${h.id}')" class="text-[11px] text-[#6B645E] hover:text-[#C96A4B] underline cursor-pointer py-2">刪除</button>
               </span>
             </div>
           </div>
@@ -3061,7 +3239,7 @@ function openFlightModal(id) {
                 ${c.price ? `<span class="font-zen text-xs font-bold text-[#3A3633]">${esc(c.price)}</span>` : ''}
               </div>
               <div class="font-zen text-sm font-bold text-[#3A3633]">${esc(c.name)}</div>
-              ${c.note ? `<div class="text-xs text-[#7D7670] mt-1 leading-relaxed">${esc(c.note)}</div>` : ''}
+              ${c.note ? `<div class="text-xs text-[#6B645E] mt-1 leading-relaxed">${esc(c.note)}</div>` : ''}
             </div>
             <div class="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2 border-t border-[#EAE5DC]">
               <div class="flex gap-1.5">
@@ -3069,15 +3247,16 @@ function openFlightModal(id) {
                 <button onclick="promoteCandidateToHotel('${c.id}')" class="mag-btn mag-btn-primary text-xs px-2.5 py-1 rounded-full">設為正式住宿</button>
               </div>
               <div class="flex gap-1">
-                <button onclick="openHotelCandidateModal('${c.id}')" class="text-[11px] text-[#5B7F6A] hover:underline cursor-pointer">編</button>
-                <button onclick="deleteHotelCandidate('${c.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer">刪</button>
+                <button onclick="openHotelCandidateModal('${c.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">編輯</button>
+                <button onclick="deleteHotelCandidate('${c.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
               </div>
             </div>
           </div>`;
       };
       const citiesToShow = state.hotelCity === '全部地區' ? WISH_CITIES : [state.hotelCity];
       const grouped = citiesToShow.map(city => {
-        const list = cands.filter(c => wishCityOf(c) === city);
+        const priceNum = c => { const m = String(c.price || '').replace(/,/g, '').match(/\d+/); return m ? Number(m[0]) : 999999; };
+        const list = cands.filter(c => wishCityOf(c) === city).sort((a, b) => priceNum(a) - priceNum(b));
         if (!list.length) return '';
         return `
           <section>
@@ -3089,7 +3268,7 @@ function openFlightModal(id) {
             <div class="grid sm:grid-cols-2 gap-3">${list.map(cardHtml).join('')}</div>
           </section>`;
       }).join('');
-      candEl.innerHTML = grouped || `<div class="text-xs text-[#7D7670] py-2">${cands.length ? '這個地區還沒有住宿候補，點「＋新增候補」加入。' : '尚無住宿候補參考，點擊「＋新增候補」加入想比較的飯店。'}</div>`;
+      candEl.innerHTML = grouped || `<div class="text-xs text-[#6B645E] py-2">${cands.length ? '這個地區還沒有住宿候補，點「＋新增候補」加入。' : '尚無住宿候補參考，點擊「＋新增候補」加入想比較的飯店。'}</div>`;
 
       const prep = state.data.prep;
       const prDone = prep.filter(p => p.done).length;
@@ -3112,23 +3291,28 @@ function openFlightModal(id) {
           <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
             <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePrep('${p.id}')" class="mag-check mt-0.5" />
             <span class="min-w-0">
-              <span class="block text-xs sm:text-sm leading-relaxed ${p.done ? 'line-through text-[#7D7670]' : ''}">${esc(p.text)}</span>
+              <span class="block text-xs sm:text-sm leading-relaxed ${p.done ? 'line-through text-[#6B645E]' : ''}">${esc(p.text)}</span>
               ${(dueBadge || link) ? `<span class="flex flex-wrap gap-1.5 mt-1.5">${dueBadge}${link ? `<span class="mag-badge badge-blue">已連結 ${esc(link.day.label)}・${esc(link.item.title)}</span>` : ''}</span>` : ''}
             </span>
           </label>
           <span class="flex gap-2 shrink-0 mt-1">
-            <button onclick="openPrepModal('${p.id}')" class="text-[11px] text-[#5B7F6A] hover:underline cursor-pointer">編輯</button>
-            <button onclick="deletePrep('${p.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer">刪</button>
+            <button onclick="openPrepModal('${p.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">編輯</button>
+            <button onclick="deletePrep('${p.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
           </span>
         </div>`;
       }).join('');
 
-      const pack = state.data.packing;
+      const ownerSel = document.getElementById('pack-owner');
+      if (ownerSel && !ownerSel.options.length) {
+        ownerSel.innerHTML = `<option value="">誰負責（選填）</option>` + state.data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      }
+      const packKw = (state.packSearch || '').trim().toLowerCase();
+      const pack = state.data.packing.filter(x => !packKw || x.text.toLowerCase().includes(packKw));
       const pkDone = pack.filter(p => p.done).length;
       document.getElementById('pack-progress-text').textContent = `${pkDone} / ${pack.length}`;
       document.getElementById('pack-progress-bar').style.width = `${pack.length ? Math.round((pkDone / pack.length) * 100) : 0}%`;
 
-      const cats = ['證件錢包', '衣物穿搭', '3C 充電', '盥洗藥品'];
+      const cats = [...new Set(['證件錢包', '衣物穿搭', '3C 充電', '盥洗藥品', '其他用品', ...state.data.packing.map(x => x.cat)])];
       document.getElementById('pack-list').innerHTML = cats.map(c => {
         const items = pack.filter(p => p.cat === c);
         if (!items.length) return '';
@@ -3136,16 +3320,16 @@ function openFlightModal(id) {
           <div class="border border-[#EAE5DC] rounded-2xl bg-[#FAF8F4] p-3.5">
             <div class="text-xs mb-2.5 flex justify-between items-center">
               <span class="mag-badge badge-matcha">${c}</span>
-              <span class="font-zen text-[11px] text-[#7D7670]">${items.filter(x => x.done).length}/${items.length}</span>
+              <span class="font-zen text-[11px] text-[#6B645E]">${items.filter(x => x.done).length}/${items.length}</span>
             </div>
             <div class="space-y-2">
               ${items.map(p => `
                 <div class="flex items-center justify-between gap-2">
                   <label class="flex items-center gap-2 flex-1 cursor-pointer">
                     <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePack('${p.id}')" class="mag-check" />
-                    <span class="text-xs sm:text-sm ${p.done ? 'line-through text-[#7D7670]' : ''}">${esc(p.text)}</span>
+                    <span class="text-xs sm:text-sm ${p.done ? 'line-through text-[#6B645E]' : ''}">${esc(p.text)}${p.owner ? ` <span class="mag-badge badge-blue">${esc(p.owner)}</span>` : ''}</span>
                   </label>
-                  <button onclick="deletePack('${p.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline shrink-0 cursor-pointer">刪</button>
+                  <button onclick="deletePack('${p.id}')" class="text-[11px] text-[#6B645E] hover:text-[#C96A4B] underline shrink-0 cursor-pointer">刪</button>
                 </div>
               `).join('')}
             </div>
@@ -3193,9 +3377,9 @@ function openFlightModal(id) {
     }
 
     function deleteHotel(id) {
-      if (!confirm('確定要刪除這筆住宿嗎？')) return;
+      showUndoToast('已刪除住宿');
       state.data.hotels = state.data.hotels.filter(x => x.id !== id);
-      saveData(); renderAll(); showToast('已刪除住宿');
+      saveData(); renderAll();
     }
     function openHotelCandidateModal(id = null) {
       ensureDefaults();
@@ -3230,10 +3414,10 @@ function openFlightModal(id) {
       saveData(); closeModal('hotel-cand-modal'); renderChecklist(); showToast('已儲存住宿候補');
     }
     function deleteHotelCandidate(id) {
-      if (!confirm('確定要移除這間候補飯店嗎？')) return;
+      showUndoToast('已移除候補飯店');
       ensureDefaults();
       state.data.hotelCandidates = state.data.hotelCandidates.filter(x => x.id !== id);
-      saveData(); renderChecklist(); showToast('已移除候補飯店');
+      saveData(); renderChecklist();
     }
     function promoteCandidateToHotel(id) {
       ensureDefaults();
@@ -3283,7 +3467,7 @@ function openFlightModal(id) {
       saveData(); renderAll();
     }
     function deletePrep(id) {
-      if (!confirm('確定要刪除這條提醒嗎？')) return;
+      showUndoToast('已刪除提醒');
       state.data.prep = state.data.prep.filter(x => x.id !== id);
       saveData(); renderAll();
     }
@@ -3329,7 +3513,7 @@ function openFlightModal(id) {
       const inp = document.getElementById('pack-input');
       const cat = document.getElementById('pack-cat').value;
       if (!inp.value.trim()) return;
-      state.data.packing.push({ id: uid('pk-'), cat, text: inp.value.trim(), done: false });
+      state.data.packing.push({ id: uid('pk-'), cat, text: inp.value.trim(), owner: document.getElementById('pack-owner').value || '', done: false });
       inp.value = ''; saveData(); renderChecklist();
     }
     function togglePack(id) {
@@ -3337,7 +3521,7 @@ function openFlightModal(id) {
       if (p) { p.done = !p.done; saveData(); renderChecklist(); }
     }
     function deletePack(id) {
-      if (!confirm('確定要刪除這個打包項目嗎？')) return;
+      showUndoToast('已刪除打包項目');
       state.data.packing = state.data.packing.filter(x => x.id !== id);
       saveData(); renderChecklist();
     }
@@ -3358,9 +3542,9 @@ function openFlightModal(id) {
     function removeSplitMember(name) {
       ensureDefaults();
       if (state.data.members.length <= 1) { showToast('至少需保留 1 位成員'); return; }
-      if (!confirm(`確定要移除旅伴「${name}」嗎？既有記帳紀錄不會自動調整。`)) return;
+      showUndoToast(`已移除「${name}」`);
       state.data.members = state.data.members.filter(m => m !== name);
-      saveData(); renderBudget(); showToast(`已移除「${name}」`);
+      saveData(); renderBudget();
     }
 
     function computeSplitSummary() {
@@ -3443,7 +3627,7 @@ function openFlightModal(id) {
 
       const { balances, settlements, includedCount } = computeSplitSummary();
       document.getElementById('split-balances').innerHTML = balances.map(b => {
-        const netCls = b.net > 0 ? 'text-[#5B7F6A]' : b.net < 0 ? 'text-[#C96A4B]' : 'text-[#7D7670]';
+        const netCls = b.net > 0 ? 'text-[#5B7F6A]' : b.net < 0 ? 'text-[#C96A4B]' : 'text-[#6B645E]';
         const netLabel = b.net > 0 ? `應收 ¥${fmt(b.net)}` : b.net < 0 ? `應付 ¥${fmt(-b.net)}` : '已結清';
         return `
           <div class="border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] p-3">
@@ -3451,21 +3635,21 @@ function openFlightModal(id) {
               <span class="font-zen text-sm font-bold text-[#3A3633]">${esc(b.name)}</span>
               <span class="font-zen text-xs font-bold ${netCls}">${netLabel}</span>
             </div>
-            <div class="text-[11px] text-[#7D7670]">已付 ¥${fmt(b.paid)} ／ 應攤 ¥${fmt(b.owed)}</div>
+            <div class="text-[11px] text-[#6B645E]">已付 ¥${fmt(b.paid)} ／ 應攤 ¥${fmt(b.owed)}</div>
           </div>
         `;
       }).join('');
 
       const settleEl = document.getElementById('split-settlements');
       if (includedCount === 0) {
-        settleEl.innerHTML = `<div class="text-[#7D7670]">尚無指定付款人的消費紀錄。新增記帳時選擇「誰先墊錢」即可自動分帳。</div>`;
+        settleEl.innerHTML = `<div class="text-[#6B645E]">尚無指定付款人的消費紀錄。新增記帳時選擇「誰先墊錢」即可自動分帳。</div>`;
       } else if (settlements.length === 0) {
         settleEl.innerHTML = `<div class="text-[#5B7F6A] font-medium">所有人的花費都已平衡，不需要轉帳！</div>`;
       } else {
         settleEl.innerHTML = settlements.map(s => `
           <div class="flex items-center justify-between bg-white border border-[#EAE5DC] rounded-xl px-3 py-2">
             <span><strong class="text-[#C96A4B]">${esc(s.from)}</strong> → 給 <strong class="text-[#5B7F6A]">${esc(s.to)}</strong></span>
-            <span class="font-zen font-bold">¥${fmt(s.amt)} <span class="text-[11px] font-normal text-[#7D7670]">(NT$${fmt(toTWD(s.amt))})</span></span>
+            <span class="font-zen font-bold">¥${fmt(s.amt)} <span class="text-[11px] font-normal text-[#6B645E]">(NT$${fmt(toTWD(s.amt))})</span></span>
           </div>
         `).join('');
       }
@@ -3477,7 +3661,7 @@ function openFlightModal(id) {
           <div>
             <div class="flex justify-between text-xs mb-1.5">
               <span class="font-medium text-[#3A3633]">${cat}（${pct}%）</span>
-              <span class="font-zen text-[#7D7670]">¥${fmt(amt)} ／ NT$${fmt(toTWD(amt))}</span>
+              <span class="font-zen text-[#6B645E]">¥${fmt(amt)} ／ NT$${fmt(toTWD(amt))}</span>
             </div>
             <div class="progress-track">
               <div class="h-full rounded-full" style="width:${pct}%; background-color:${color}; transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);"></div>
@@ -3488,12 +3672,12 @@ function openFlightModal(id) {
 
       const exList = document.getElementById('extra-expenses-list');
       if (state.data.extraExpenses.length === 0) {
-        exList.innerHTML = `<div class="text-xs text-[#7D7670] py-2">尚無額外消費紀錄，點擊「＋新增一筆」開始記帳。</div>`;
+        exList.innerHTML = `<div class="text-xs text-[#6B645E] py-2">尚無額外消費紀錄，點擊「＋新增一筆」開始記帳。</div>`;
       } else {
-        exList.innerHTML = state.data.extraExpenses.map(ex => {
+        exList.innerHTML = [...state.data.extraExpenses].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||''))).map(ex => {
           const splitInfo = ex.payer
-            ? `<div class="text-[11px] text-[#7D7670] mt-0.5">${esc(ex.payer)} 墊付・${Array.isArray(ex.participants) && ex.participants.length ? ex.participants.join('、') : '全員'} 分攤</div>`
-            : `<div class="text-[11px] text-[#7D7670] mt-0.5">未指定付款人（點編輯可加入分帳）</div>`;
+            ? `<div class="text-[11px] text-[#6B645E] mt-0.5">${esc(ex.payer)} 墊付・${Array.isArray(ex.participants) && ex.participants.length ? ex.participants.join('、') : '全員'} 分攤</div>`
+            : `<div class="text-[11px] text-[#6B645E] mt-0.5">未指定付款人（點編輯可加入分帳）</div>`;
           return `
             <div class="border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm">
               <div class="min-w-0">
@@ -3502,11 +3686,12 @@ function openFlightModal(id) {
                   <span class="truncate font-medium">${esc(ex.title)}</span>
                 </div>
                 ${splitInfo}
+                ${(ex.date || ex.currency === 'TWD') ? `<div class="text-[11px] text-[#6B645E] mt-0.5">${ex.date ? esc(ex.date.slice(5).replace('-','/')) : ''}${ex.currency === 'TWD' ? `・原 NT$${fmt(ex.origAmount)}` : ''}</div>` : ''}
               </div>
               <div class="flex items-center gap-2 shrink-0">
                 <span class="font-zen text-xs font-bold">¥${fmt(ex.amount)}</span>
-                <button onclick="openExpenseModal('${ex.id}')" class="text-[11px] text-[#5B7F6A] hover:underline cursor-pointer">編</button>
-                <button onclick="deleteExpense('${ex.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer">刪</button>
+                <button onclick="openExpenseModal('${ex.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">編輯</button>
+                <button onclick="deleteExpense('${ex.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
               </div>
             </div>
           `;
@@ -3525,7 +3710,9 @@ function openFlightModal(id) {
       document.getElementById('expense-modal-title').textContent = ex ? '編輯消費紀錄' : '新增一筆消費';
       document.getElementById('ex-id').value = ex ? ex.id : '';
       document.getElementById('ex-cat').value = ex ? ex.cat : '美食';
-      document.getElementById('ex-amount').value = ex ? ex.amount : '';
+      document.getElementById('ex-amount').value = ex ? (ex.origAmount ?? ex.amount) : '';
+      document.getElementById('ex-currency').value = ex ? (ex.currency || 'JPY') : 'JPY';
+      document.getElementById('ex-date').value = ex ? (ex.date || '') : new Date().toLocaleDateString('en-CA');
       document.getElementById('ex-title').value = ex ? ex.title : '';
 
       const payerSelect = document.getElementById('ex-payer');
@@ -3541,7 +3728,7 @@ function openFlightModal(id) {
       );
       document.getElementById('ex-participants').innerHTML = state.data.members.map(m => `
         <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer bg-white border border-[#EAE5DC] rounded-full px-3 py-1">
-          <input type="checkbox" name="ex-part" value="${esc(m)}" ${selectedSet.has(m) ? 'checked' : ''} class="mag-check !w-4 !h-4 !min-w-[16px]" />
+          <input type="checkbox" name="ex-part" value="${esc(m)}" ${selectedSet.has(m) ? 'checked' : ''} class="mag-check" />
           <span>${esc(m)}</span>
         </label>
       `).join('');
@@ -3557,10 +3744,15 @@ function openFlightModal(id) {
         showToast('請至少勾選一位分攤成員');
         return;
       }
+      const origAmount = Number(document.getElementById('ex-amount').value) || 0;
+      const currency = document.getElementById('ex-currency').value;
+      const rate = Number(state.data.trip.rate) || 0.215;
       const obj = {
         id: id || uid('ex-'),
         cat: document.getElementById('ex-cat').value,
-        amount: Number(document.getElementById('ex-amount').value) || 0,
+        amount: currency === 'TWD' ? Math.round(origAmount / rate) : origAmount,
+        origAmount, currency,
+        date: document.getElementById('ex-date').value || '',
         title: document.getElementById('ex-title').value.trim(),
         payer: document.getElementById('ex-payer').value,
         participants
@@ -3576,7 +3768,7 @@ function openFlightModal(id) {
     }
 
     function deleteExpense(id) {
-      if (!confirm('確定要刪除這筆消費紀錄嗎？分帳結果會跟著改變。')) return;
+      showUndoToast('已刪除消費紀錄');
       state.data.extraExpenses = state.data.extraExpenses.filter(x => x.id !== id);
       saveData(); renderAll();
     }
@@ -3646,7 +3838,14 @@ function openFlightModal(id) {
 
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
+      try {
+        if (localStorage.getItem('elder_mode')) {
+          document.body.classList.add('elder');
+          document.getElementById('elder-btn').classList.add('mag-btn-primary');
+        }
+      } catch {}
       switchTab('home');
+      autoUpdateRate();
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('sw.js').catch(() => {});
       }
