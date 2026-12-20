@@ -2098,6 +2098,7 @@
 
     function deleteCurrentDay() {
       if (state.data.days.length <= 1) return;
+      if (!confirm('確定要刪除這一天的全部行程嗎？此操作會同步給所有旅伴，且無法復原。')) return;
       state.data.days.splice(state.dayIdx, 1);
       state.dayIdx = Math.max(0, state.dayIdx - 1);
       saveData(); renderAll(); showToast('已刪除此日');
@@ -2193,6 +2194,7 @@
     }
 
     function deleteItem(id) {
+      if (!confirm('確定要刪除這個行程嗎？')) return;
       state.data.days[state.dayIdx].items = state.data.days[state.dayIdx].items.filter(i => i.id !== id);
       saveData(); renderAll(); showToast('已刪除行程');
     }
@@ -2425,6 +2427,7 @@ function openFlightModal(id) {
       saveData(); closeModal('wish-modal'); renderAll(); showToast('已儲存願望項目');
     }
     function deleteWish(id) {
+      if (!confirm('確定要刪除這個願望項目嗎？')) return;
       state.data.wishlist = state.data.wishlist.filter(x => x.id !== id);
       saveData(); renderAll(); showToast('已刪除願望項目');
     }
@@ -2600,6 +2603,7 @@ function openFlightModal(id) {
       saveData(); closeModal('hotel-cand-modal'); renderChecklist(); showToast('已儲存住宿候補');
     }
     function deleteHotelCandidate(id) {
+      if (!confirm('確定要移除這間候補飯店嗎？')) return;
       ensureDefaults();
       state.data.hotelCandidates = state.data.hotelCandidates.filter(x => x.id !== id);
       saveData(); renderChecklist(); showToast('已移除候補飯店');
@@ -2668,6 +2672,7 @@ function openFlightModal(id) {
     function removeSplitMember(name) {
       ensureDefaults();
       if (state.data.members.length <= 1) { showToast('至少需保留 1 位成員'); return; }
+      if (!confirm(`確定要移除旅伴「${name}」嗎？既有記帳紀錄不會自動調整。`)) return;
       state.data.members = state.data.members.filter(m => m !== name);
       saveData(); renderBudget(); showToast(`已移除「${name}」`);
     }
@@ -2888,6 +2893,7 @@ function openFlightModal(id) {
     }
 
     function deleteExpense(id) {
+      if (!confirm('確定要刪除這筆消費紀錄嗎？分帳結果會跟著改變。')) return;
       state.data.extraExpenses = state.data.extraExpenses.filter(x => x.id !== id);
       saveData(); renderAll();
     }
@@ -2941,6 +2947,7 @@ function openFlightModal(id) {
         try {
           const parsed = JSON.parse(ev.target.result);
           if (!parsed.days || !parsed.trip) throw new Error();
+          if (!confirm('匯入備份會覆蓋目前所有行程與記帳資料，並同步給所有旅伴。確定要繼續嗎？')) return;
           state.data = parsed; ensureDefaults(); state.dayIdx = 0;
           saveData(); closeModal('backup-modal'); renderAll(); showToast('已成功還原備份');
         } catch { showToast('檔案格式錯誤'); }
@@ -2948,6 +2955,8 @@ function openFlightModal(id) {
       reader.readAsText(file); e.target.value = '';
     }
     function resetAllData() {
+      if (!confirm('警告：重設會清除目前所有自訂行程、記帳與清單，並同步給所有旅伴。確定要重設嗎？')) return;
+      if (prompt('這是最後確認。請輸入「重設」兩個字才會執行：') !== '重設') { showToast('已取消重設'); return; }
       state.data = getDefaultData(); state.dayIdx = 2;
       saveData(); closeModal('backup-modal'); renderAll(); showToast('已重設為初始行程');
     }
