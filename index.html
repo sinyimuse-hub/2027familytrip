@@ -1005,6 +1005,18 @@
         </div>
       </div>
 
+      <!-- 每日地圖路線 -->
+      <div class="mag-card p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-zen text-sm font-bold text-[#3A3633]">今日地圖路線</h3>
+          <button onclick="openDayRoute()" class="mag-btn text-xs px-3 py-1.5 rounded-full text-[#4A748C]">在 Google 地圖開啟</button>
+        </div>
+        <div id="day-route-stops" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+        <div class="rounded-2xl overflow-hidden border border-[#EAE5DC]">
+          <iframe id="day-route-map" title="今日地圖路線" class="w-full block" style="height:280px;border:0" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+        </div>
+      </div>
+
       <div class="flex gap-2">
         <input id="itinerary-search" class="mag-input" placeholder="搜尋這天的行程..." oninput="state.itinerarySearch = this.value; renderItinerary();" />
         <button id="day-route-btn" onclick="openDayRoute()" class="mag-btn mag-btn-primary text-xs px-4 shrink-0 rounded-2xl">今日路線</button>
@@ -2245,12 +2257,37 @@
         catch { showToast(location.href); }
       }
     }
+    function dayRouteStops(day) {
+      if (!day) return [];
+      const city = ['京都','大阪','神戶'].find(c => `${day.label} ${day.subtitle || ''}`.includes(c)) || '';
+      return day.items.map(i => i.title).filter(Boolean)
+        .map(t => city && !t.includes(city) ? `${t} ${city}` : t);
+    }
     function openDayRoute() {
-      const day = state.data.days[state.dayIdx];
-      const stops = (day ? day.items : []).map(i => i.title).filter(Boolean);
+      const stops = dayRouteStops(state.data.days[state.dayIdx]);
       if (!stops.length) { showToast('這天還沒有行程'); return; }
       const url = 'https://www.google.com/maps/dir/' + stops.map(t => encodeURIComponent(t)).join('/');
       window.open(url, '_blank', 'noopener');
+    }
+    function renderDayRouteMap(day) {
+      const frame = document.getElementById('day-route-map');
+      const stopsEl = document.getElementById('day-route-stops');
+      if (!frame || !stopsEl) return;
+      const stops = dayRouteStops(day);
+      if (!stops.length) {
+        stopsEl.innerHTML = '<span class="text-[#6B645E]">這天還沒有行程，新增後地圖會自動畫出路線。</span>';
+        if (frame.dataset.route !== '') { frame.dataset.route = ''; frame.removeAttribute('src'); }
+        return;
+      }
+      stopsEl.innerHTML = stops.map((t, i) =>
+        `<span class="mag-badge ${i === 0 ? 'badge-matcha' : i === stops.length - 1 ? 'badge-terra' : 'badge-blue'}">${i + 1}. ${esc(t)}</span>${i < stops.length - 1 ? '<span class="text-[#C9C0B4]">→</span>' : ''}`
+      ).join('');
+      const key = stops.join('|');
+      if (frame.dataset.route === key) return;
+      frame.dataset.route = key;
+      frame.src = stops.length === 1
+        ? `https://maps.google.com/maps?q=${encodeURIComponent(stops[0])}&z=14&output=embed`
+        : `https://maps.google.com/maps?saddr=${encodeURIComponent(stops[0])}&daddr=${stops.slice(1).map(t => encodeURIComponent(t)).join('+to:')}&output=embed`;
     }
     function openModal(id) {
       document.getElementById(id).classList.add('open');
@@ -2498,6 +2535,7 @@
       const dayYen = day.items.reduce((s, i) => s + (Number(i.cost) || 0), 0);
       document.getElementById('day-summary-meta').textContent = `共 ${total} 項行程・預估 ¥${fmt(dayYen)}（NT$${fmt(toTWD(dayYen))}）`;
       document.getElementById('btn-del-day').style.display = days.length > 1 ? 'inline' : 'none';
+      renderDayRouteMap(day);
 
       const tl = document.getElementById('itinerary-timeline');
       if (total === 0) {
