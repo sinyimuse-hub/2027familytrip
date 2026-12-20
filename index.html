@@ -2260,8 +2260,10 @@
     function dayRouteStops(day) {
       if (!day) return [];
       const city = ['京都','大阪','神戶'].find(c => `${day.label} ${day.subtitle || ''}`.includes(c)) || '';
-      return day.items.map(i => i.title).filter(Boolean)
-        .map(t => city && !t.includes(city) ? `${t} ${city}` : t);
+      const skip = /早餐|午餐|晚餐|下午茶|宵夜|返回|移動至|退房|寄放|逛街|入住|待排定|休息|自由活動/;
+      const places = day.items.map(i => i.title).filter(t => t && !skip.test(t));
+      const use = places.length ? places : day.items.map(i => i.title).filter(Boolean);
+      return use.map(t => city && !t.includes(city) ? `${t} ${city}` : t);
     }
     function openDayRoute() {
       const stops = dayRouteStops(state.data.days[state.dayIdx]);
@@ -2287,7 +2289,7 @@
       frame.dataset.route = key;
       frame.src = stops.length === 1
         ? `https://maps.google.com/maps?q=${encodeURIComponent(stops[0])}&z=14&output=embed`
-        : `https://maps.google.com/maps?saddr=${encodeURIComponent(stops[0])}&daddr=${stops.slice(1).map(t => encodeURIComponent(t)).join('+to:')}&output=embed`;
+        : `https://maps.google.com/maps?saddr=${encodeURIComponent(stops[0])}&daddr=${stops.slice(1).map(t => encodeURIComponent(t)).join('+to:')}&z=12&output=embed`;
     }
     function openModal(id) {
       document.getElementById(id).classList.add('open');
