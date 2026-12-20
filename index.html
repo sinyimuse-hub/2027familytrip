@@ -464,6 +464,58 @@
     .anim-petal-2 { animation: petalFall 9.2s linear infinite 2.1s; }
     .anim-petal-3 { animation: petalFall 8.4s linear infinite 4.3s; }
     .anim-petal-4 { animation: petalFall 10.5s linear infinite 1.2s; }
+    .anim-petal-5 { animation: petalFall 8.9s linear infinite 3.2s; }
+    .anim-petal-6 { animation: petalFall 11s linear infinite 5.4s; }
+    .anim-petal-7 { animation: petalFall 7.9s linear infinite 0.6s; }
+    .anim-petal-8 { animation: petalFall 9.8s linear infinite 6.3s; }
+
+    /* 封面：太陽光暈呼吸 */
+    @keyframes sunGlow {
+      0%, 100% { opacity: 0.45; transform: scale(1); }
+      50% { opacity: 0.8; transform: scale(1.12); }
+    }
+    .anim-sun-glow { transform-origin: center; transform-box: fill-box; animation: sunGlow 5s ease-in-out infinite; }
+
+    /* 封面：小鳥飛過 */
+    @keyframes birdFly {
+      0% { transform: translate(-30px, 0); opacity: 0; }
+      8% { opacity: 0.85; }
+      50% { transform: translate(320px, -12px); }
+      92% { opacity: 0.85; }
+      100% { transform: translate(670px, -4px); opacity: 0; }
+    }
+    .anim-birds { animation: birdFly 26s linear infinite; }
+
+    /* 封面：櫻花樹輕搖 */
+    @keyframes treeSway {
+      0%, 100% { transform: rotate(-1.1deg); }
+      50% { transform: rotate(1.1deg); }
+    }
+    .anim-tree { transform-origin: bottom center; transform-box: fill-box; animation: treeSway 6s ease-in-out infinite; }
+    .anim-tree-alt { transform-origin: bottom center; transform-box: fill-box; animation: treeSway 7.5s ease-in-out infinite reverse; }
+
+    /* 封面：神戶港小船 */
+    @keyframes boatBob {
+      0%, 100% { transform: translate(0, 0) rotate(-1deg); }
+      50% { transform: translate(26px, -2.5px) rotate(1deg); }
+    }
+    .anim-boat { animation: boatBob 9s ease-in-out infinite; }
+
+    /* 封面：水面波光 */
+    @keyframes shimmer {
+      0%, 100% { opacity: 0.25; transform: translateX(0); }
+      50% { opacity: 0.85; transform: translateX(7px); }
+    }
+    .anim-shimmer { animation: shimmer 3.6s ease-in-out infinite; }
+    .anim-shimmer-alt { animation: shimmer 4.8s ease-in-out infinite reverse; }
+
+    /* 封面：橋上燈光閃爍 */
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.25; }
+      50% { opacity: 1; }
+    }
+    .anim-twinkle { animation: twinkle 2.2s ease-in-out infinite; }
+    .anim-twinkle-alt { animation: twinkle 2.9s ease-in-out infinite 1.1s; }
 
     /* 神戶港塔頂端燈光柔和呼吸閃爍 */
     @keyframes pulseSoft {
@@ -609,9 +661,35 @@
 
           <div id="home-cover-svg-wrap" class="rounded-2xl border border-[#EAE5DC] overflow-hidden" style="background: linear-gradient(180deg, #EEF4F7 0%, #F7F4EE 68%, #EFF4F0 100%);">
             <svg viewBox="0 0 640 190" class="w-full h-auto block" role="img" aria-label="京都五重塔、鳥居、大阪通天閣、神戶港塔、明石海峽大橋與動態電車插圖">
-              <!-- 暖陽 -->
-              <circle cx="545" cy="48" r="24" fill="#F6DFB1" opacity="0.85" />
-              <circle cx="545" cy="48" r="16" fill="#E8C27A" opacity="0.65" />
+              <defs>
+                <linearGradient id="cover-sky" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#DCEBF3" />
+                  <stop offset="55%" stop-color="#F3EFE3" />
+                  <stop offset="100%" stop-color="#FBEEDD" />
+                </linearGradient>
+                <linearGradient id="cover-water" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#C9DCE8" />
+                  <stop offset="100%" stop-color="#A9C6D8" />
+                </linearGradient>
+                <radialGradient id="cover-sun" cx="50%" cy="50%" r="50%">
+                  <stop offset="0%" stop-color="#F9E3B4" />
+                  <stop offset="70%" stop-color="#F2CD85" />
+                  <stop offset="100%" stop-color="#F2CD85" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect x="0" y="0" width="640" height="190" fill="url(#cover-sky)" />
+
+              <!-- 暖陽與光暈 -->
+              <circle cx="545" cy="48" r="42" fill="url(#cover-sun)" class="anim-sun-glow" />
+              <circle cx="545" cy="48" r="17" fill="#EFC57E" opacity="0.9" />
+              <circle cx="545" cy="48" r="12.5" fill="#F6D99B" />
+
+              <!-- 飛過的小鳥 -->
+              <g class="anim-birds" fill="none" stroke="#4A748C" stroke-width="1.8" stroke-linecap="round" opacity="0.85">
+                <path d="M0 26 Q5 20 10 26 Q15 20 20 26" />
+                <path d="M30 38 Q34 33 38 38 Q42 33 46 38" stroke-width="1.5" />
+                <path d="M-24 42 Q-20 37 -16 42 Q-12 37 -8 42" stroke-width="1.4" />
+              </g>
 
               <!-- 雲朵（飄動動畫） -->
               <g class="anim-drift-slow" fill="#FFFFFF" opacity="0.9">
@@ -635,10 +713,20 @@
               <path d="M390 148 Q520 98 660 148 Z" fill="#D4E0D8" />
 
               <!-- 水面與波紋 -->
-              <rect x="0" y="148" width="640" height="42" fill="#DCE7EE" />
+              <rect x="0" y="148" width="640" height="42" fill="url(#cover-water)" />
               <path d="M25 162 Q65 156 105 162 T185 162" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7" />
               <path d="M360 168 Q410 162 460 168 T560 168" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" opacity="0.7" />
               <path d="M210 176 Q255 170 300 176" fill="none" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity="0.6" />
+              <g fill="none" stroke="#FFFFFF" stroke-linecap="round">
+                <path class="anim-shimmer" d="M70 170 h26 M150 181 h34 M420 178 h30" stroke-width="2" />
+                <path class="anim-shimmer-alt" d="M250 165 h22 M500 166 h36 M330 183 h26" stroke-width="1.8" />
+              </g>
+              <!-- 太陽在水面的倒影 -->
+              <g stroke="#F2CD85" stroke-linecap="round" opacity="0.75">
+                <path class="anim-shimmer" d="M522 156 h44" stroke-width="2.4" />
+                <path class="anim-shimmer-alt" d="M532 164 h26" stroke-width="2" />
+                <path class="anim-shimmer" d="M538 172 h16" stroke-width="1.8" />
+              </g>
 
               <!-- 京都：五重塔 -->
               <g transform="translate(48, 0)">
@@ -696,6 +784,26 @@
                 <line x1="74" y1="100" x2="74" y2="132" stroke="#4A748C" stroke-width="0.9" opacity="0.6" />
                 <line x1="100" y1="108" x2="100" y2="132" stroke="#4A748C" stroke-width="0.9" opacity="0.6" />
                 <line x1="126" y1="100" x2="126" y2="132" stroke="#4A748C" stroke-width="0.9" opacity="0.6" />
+                <!-- 橋上燈光 -->
+                <g fill="#F2CD85">
+                  <circle class="anim-twinkle" cx="24" cy="120" r="2" />
+                  <circle class="anim-twinkle-alt" cx="74" cy="112" r="2" />
+                  <circle class="anim-twinkle" cx="100" cy="118" r="2" />
+                  <circle class="anim-twinkle-alt" cx="126" cy="112" r="2" />
+                  <circle class="anim-twinkle" cx="176" cy="120" r="2" />
+                </g>
+              </g>
+
+              <!-- 神戶港小船 -->
+              <g transform="translate(468, 158)">
+                <g class="anim-boat">
+                  <path d="M0 8 L34 8 L28 16 L6 16 Z" fill="#C96A4B" />
+                  <rect x="11" y="1" width="13" height="7" rx="1.5" fill="#FFFFFF" stroke="#4A748C" stroke-width="1" />
+                  <rect x="14" y="3" width="3" height="3" fill="#CFE0EA" />
+                  <rect x="19" y="3" width="3" height="3" fill="#CFE0EA" />
+                  <line x1="27" y1="8" x2="27" y2="-6" stroke="#7D7670" stroke-width="1.4" />
+                  <path d="M27 -6 L36 4 L27 4 Z" fill="#FFFFFF" opacity="0.95" />
+                </g>
               </g>
 
               <!-- 軌道與可愛電車（外層固定 y=128 在軌道上，內層只做水平移動） -->
@@ -714,12 +822,46 @@
                 </g>
               </g>
 
+              <!-- 前景櫻花樹（左右輕搖） -->
+              <g transform="translate(6, 96)">
+                <g class="anim-tree">
+                  <path d="M16 52 Q15 34 10 22 M16 52 Q18 36 26 26" stroke="#8A6A56" stroke-width="4" fill="none" stroke-linecap="round" />
+                  <circle cx="8" cy="16" r="13" fill="#F6CBD0" />
+                  <circle cx="24" cy="10" r="15" fill="#F2B8C6" />
+                  <circle cx="34" cy="20" r="11" fill="#F8D7DC" />
+                  <circle cx="18" cy="22" r="12" fill="#F4C3CC" />
+                  <circle cx="14" cy="12" r="2" fill="#FFFFFF" opacity="0.8" />
+                  <circle cx="28" cy="18" r="1.8" fill="#FFFFFF" opacity="0.8" />
+                </g>
+              </g>
+              <g transform="translate(596, 100)">
+                <g class="anim-tree-alt">
+                  <path d="M18 48 Q17 32 11 20 M18 48 Q20 34 28 24" stroke="#8A6A56" stroke-width="4" fill="none" stroke-linecap="round" />
+                  <circle cx="9" cy="14" r="12" fill="#F2B8C6" />
+                  <circle cx="25" cy="9" r="14" fill="#F6CBD0" />
+                  <circle cx="34" cy="18" r="10" fill="#F8D7DC" />
+                  <circle cx="19" cy="20" r="11" fill="#F4C3CC" />
+                  <circle cx="16" cy="11" r="1.8" fill="#FFFFFF" opacity="0.8" />
+                </g>
+              </g>
+
+              <!-- 城市小標籤 -->
+              <g font-family="'Zen Maru Gothic','Noto Sans TC',sans-serif" font-size="10" font-weight="700" text-anchor="middle">
+                <g><rect x="58" y="152" width="38" height="16" rx="8" fill="#FFFFFF" opacity="0.88" /><text x="77" y="163.5" fill="#5B7F6A">京都</text></g>
+                <g><rect x="222" y="152" width="38" height="16" rx="8" fill="#FFFFFF" opacity="0.88" /><text x="241" y="163.5" fill="#4A748C">大阪</text></g>
+                <g><rect x="302" y="152" width="38" height="16" rx="8" fill="#FFFFFF" opacity="0.88" /><text x="321" y="163.5" fill="#C96A4B">神戶</text></g>
+              </g>
+
               <!-- 飄落旋轉的櫻花花瓣 -->
               <g fill="#F2B8B5">
                 <ellipse class="anim-petal-1" cx="120" cy="16" rx="4" ry="2.2" />
                 <ellipse class="anim-petal-2" cx="290" cy="10" rx="3.8" ry="2" />
                 <ellipse class="anim-petal-3" cx="470" cy="18" rx="4.2" ry="2.2" />
                 <ellipse class="anim-petal-4" cx="590" cy="8" rx="3.5" ry="2" />
+                <ellipse class="anim-petal-5" cx="60" cy="12" rx="3.6" ry="2" fill="#F6CBD0" />
+                <ellipse class="anim-petal-6" cx="200" cy="8" rx="4" ry="2.1" />
+                <ellipse class="anim-petal-7" cx="380" cy="14" rx="3.4" ry="1.9" fill="#F8D7DC" />
+                <ellipse class="anim-petal-8" cx="530" cy="10" rx="3.9" ry="2" />
               </g>
             </svg>
           </div>
