@@ -992,13 +992,11 @@
         </div>
         <button onclick="openWishModal()" class="mag-btn mag-btn-primary text-xs px-4 py-2 rounded-full">＋新增願望</button>
       </div>
-      <div id="wish-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar">
-        <button data-wf="全部" onclick="setWishFilter('全部')" class="day-pill">全部</button>
-        <button data-wf="美食" onclick="setWishFilter('美食')" class="day-pill">美食</button>
-        <button data-wf="景點" onclick="setWishFilter('景點')" class="day-pill">景點</button>
-        <button data-wf="購物" onclick="setWishFilter('購物')" class="day-pill">購物</button>
+      <div class="space-y-2">
+        <div id="wish-city-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
+        <div id="wish-filters" class="flex items-center gap-2 overflow-x-auto no-scrollbar"></div>
       </div>
-      <div id="wishlist-container" class="grid sm:grid-cols-2 gap-3.5"></div>
+      <div id="wishlist-container" class="space-y-5"></div>
     </section>
 
     <!-- ==================== 分頁 4：清單＆住宿 ==================== -->
@@ -1435,7 +1433,16 @@
       </div>
       <form onsubmit="saveWish(event)" class="space-y-3">
         <input type="hidden" id="ws-id" />
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="text-xs text-[#7D7670] block mb-1">地區</label>
+            <select id="ws-city" class="mag-input">
+              <option value="京都">京都</option>
+              <option value="大阪">大阪</option>
+              <option value="神戶">神戶</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
           <div>
             <label class="text-xs text-[#7D7670] block mb-1">分類</label>
             <select id="ws-cat" class="mag-input">
@@ -1459,7 +1466,7 @@
         </div>
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">區域</label>
+            <label class="text-xs text-[#7D7670] block mb-1">詳細區域</label>
             <input id="ws-area" class="mag-input" />
           </div>
           <div>
@@ -1918,7 +1925,7 @@
       };
     }
 
-    let state = { data: null, tab: 'home', dayIdx: 2, wishFilter: '全部' };
+    let state = { data: null, tab: 'home', dayIdx: 2, wishFilter: '全部', wishCity: '全部地區' };
 
     function loadData() {
       try {
@@ -2523,18 +2530,44 @@ function openFlightModal(id) {
     }
 
     // ==================== 願望清單＆同步到行程 ====================
+    const WISH_CITIES = ['京都', '大阪', '神戶', '其他'];
+    const WISH_CATS = ['美食', '景點', '購物'];
+    const WISH_CITY_COLORS = { '京都': '#5B7F6A', '大阪': '#4A748C', '神戶': '#C96A4B', '其他': '#7D7670' };
+    function wishCityOf(w) {
+      if (w.city && WISH_CITIES.includes(w.city)) return w.city;
+      const text = `${w.area || ''} ${w.name || ''}`;
+      if (/京都|嵐山|祇園|清水|伏見|錦市場|河原町/.test(text)) return '京都';
+      if (/大阪|難波|心齋橋|梅田|道頓堀|通天閣|天王寺|新世界|黑門/.test(text)) return '大阪';
+      if (/神戶|神戸|三宮|須磨|姬路|MOSAIC|umie|瑪林匹亞|明石|元町|北野|異人館|六甲|有馬/.test(text)) return '神戶';
+      return '其他';
+    }
     function setWishFilter(cat) { state.wishFilter = cat; renderWishlist(); }
+    function setWishCity(city) { state.wishCity = city; renderWishlist(); }
     function renderWishlist() {
-      document.querySelectorAll('#wish-filters button').forEach(b => {
-        b.classList.toggle('active', b.dataset.wf === state.wishFilter);
-      });
-      const list = state.data.wishlist.filter(w => state.wishFilter === '全部' || w.cat === state.wishFilter);
+      const all = state.data.wishlist;
+      const cityCounts = {}; WISH_CITIES.forEach(c => cityCounts[c] = 0);
+      all.forEach(w => cityCounts[wishCityOf(w)]++);
+      document.getElementById('wish-city-filters').innerHTML =
+        ['全部地區', ...WISH_CITIES].map(c => {
+          const n = c === '全部地區' ? all.length : cityCounts[c];
+          const active = state.wishCity === c;
+          return `<button onclick="setWishCity('${c}')" class="day-pill ${active ? 'active' : ''}">${c} <span class="opacity-70 text-[10px]">${n}</span></button>`;
+        }).join('');
+      const inCity = all.filter(w => state.wishCity === '全部地區' || wishCityOf(w) === state.wishCity);
+      document.getElementById('wish-filters').innerHTML =
+        ['全部', ...WISH_CATS].map(cat => {
+          const n = cat === '全部' ? inCity.length : inCity.filter(w => w.cat === cat).length;
+          const active = state.wishFilter === cat;
+          return `<button onclick="setWishFilter('${cat}')" class="day-pill ${active ? 'active' : ''}">${cat} <span class="opacity-70 text-[10px]">${n}</span></button>`;
+        }).join('');
+
+      const list = inCity.filter(w => state.wishFilter === '全部' || w.cat === state.wishFilter);
       const container = document.getElementById('wishlist-container');
       if (list.length === 0) {
-        container.innerHTML = `<div class="sm:col-span-2 mag-card p-6 text-center text-sm text-[#7D7670]">此分類目前沒有願望項目。</div>`;
+        container.innerHTML = `<div class="mag-card p-6 text-center text-sm text-[#7D7670]">這個地區／分類目前沒有願望項目，點上方「＋新增願望」加入吧。</div>`;
         return;
       }
-      container.innerHTML = list.map(w => {
+      const cardHtml = w => {
         const isP = w.status === 'pending';
         const isD = w.status === 'done';
         const catMeta = CAT_META[w.cat] || CAT_META['美食'];
@@ -2563,8 +2596,35 @@ function openFlightModal(id) {
                 <button onclick="deleteWish('${w.id}')" class="mag-btn text-xs px-2 py-1 rounded-lg hover:text-[#C96A4B]">刪</button>
               </div>
             </div>
-          </article>
-        `;
+          </article>`;
+      };
+      const citiesToShow = state.wishCity === '全部地區' ? WISH_CITIES : [state.wishCity];
+      container.innerHTML = citiesToShow.map(city => {
+        const cityList = list.filter(w => wishCityOf(w) === city);
+        if (cityList.length === 0) return '';
+        const catsToShow = state.wishFilter === '全部' ? WISH_CATS : [state.wishFilter];
+        const catSections = catsToShow.map(cat => {
+          const catList = cityList.filter(w => w.cat === cat);
+          if (catList.length === 0) return '';
+          return `
+            <div>
+              <div class="flex items-center gap-2 mb-2 px-0.5">
+                <span class="text-xs font-bold text-[#3A3633]">${cat}</span>
+                <span class="text-[11px] text-[#9E968E]">${catList.length} 項</span>
+                <span class="flex-1 border-t border-dotted border-[#E4DCCF]"></span>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-3.5">${catList.map(cardHtml).join('')}</div>
+            </div>`;
+        }).join('');
+        return `
+          <section>
+            <div class="flex items-center gap-2 mb-3">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${WISH_CITY_COLORS[city]}"></span>
+              <h3 class="font-zen text-base font-bold text-[#3A3633]">${city}</h3>
+              <span class="text-[11px] text-[#9E968E]">${cityList.length} 項</span>
+            </div>
+            <div class="space-y-4">${catSections}</div>
+          </section>`;
       }).join('');
     }
 
@@ -2649,6 +2709,7 @@ function openFlightModal(id) {
         if (!w) return;
         document.getElementById('wish-modal-title').textContent = '編輯願望項目';
         document.getElementById('ws-id').value = w.id;
+        document.getElementById('ws-city').value = wishCityOf(w);
         document.getElementById('ws-cat').value = w.cat;
         document.getElementById('ws-status').value = w.status;
         document.getElementById('ws-name').value = w.name;
@@ -2659,7 +2720,8 @@ function openFlightModal(id) {
       } else {
         document.getElementById('wish-modal-title').textContent = '新增願望項目';
         document.getElementById('ws-id').value = '';
-        document.getElementById('ws-cat').value = '美食';
+        document.getElementById('ws-city').value = state.wishCity !== '全部地區' ? state.wishCity : '京都';
+        document.getElementById('ws-cat').value = state.wishFilter !== '全部' ? state.wishFilter : '美食';
         document.getElementById('ws-status').value = 'normal';
         document.getElementById('ws-name').value = '';
         document.getElementById('ws-area').value = '';
@@ -2674,6 +2736,7 @@ function openFlightModal(id) {
       const id = document.getElementById('ws-id').value;
       const obj = {
         id: id || 'w-' + Date.now(),
+        city: document.getElementById('ws-city').value,
         cat: document.getElementById('ws-cat').value,
         status: document.getElementById('ws-status').value,
         name: document.getElementById('ws-name').value.trim(),
