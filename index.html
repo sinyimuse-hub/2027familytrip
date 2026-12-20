@@ -1503,6 +1503,19 @@
         <div>
           <label class="text-xs text-[#7D7670] block mb-1">選擇日期</label>
           <select id="sw-day-idx" class="mag-input" onchange="refreshSyncWishItems()"></select>
+          <p id="sw-city-hint" class="text-[11px] mt-1"></p>
+        </div>
+        <div id="sw-time-wrap">
+          <label class="text-xs text-[#7D7670] block mb-1">排入時段</label>
+          <select id="sw-time" class="mag-input">
+            <option value="待排定">待排定</option>
+            <option value="08:00">早餐 08:00</option>
+            <option value="10:00">上午 10:00</option>
+            <option value="12:00">午餐 12:00</option>
+            <option value="15:00">下午 15:00</option>
+            <option value="18:30">晚餐 18:30</option>
+            <option value="20:00">晚上 20:00</option>
+          </select>
         </div>
         <div>
           <label class="text-xs text-[#7D7670] block mb-1">同步方式</label>
@@ -2303,6 +2316,7 @@
                   ${it.transport ? `<span class="mag-badge badge-blue">${esc(it.transport)}</span>` : ''}
                   ${it.must ? `<span class="mag-badge badge-terra">必去</span>` : ''}
                   ${it.pending ? `<span class="mag-badge badge-terra-solid">待訂</span>` : ''}
+                  ${it.wishId ? `<span class="mag-badge badge-blue">願望清單</span>` : ''}
                 </div>
                 ${it.cost > 0 ? `<span class="font-zen text-xs font-bold text-[#3A3633]">¥${fmt(it.cost)} <span class="text-[11px] font-normal text-[#7D7670]">(NT$${fmt(toTWD(it.cost))})</span></span>` : ''}
               </div>
@@ -2375,7 +2389,13 @@
 
     function toggleItemDone(id) {
       const it = state.data.days[state.dayIdx].items.find(i => i.id === id);
-      if (it) { it.done = !it.done; saveData(); renderItinerary(); renderHome(); }
+      if (!it) return;
+      it.done = !it.done;
+      if (it.wishId) {
+        const w = state.data.wishlist.find(x => x.id === it.wishId);
+        if (w) w.status = it.done ? 'done' : (it.pending ? 'pending' : 'normal');
+      }
+      saveData(); renderItinerary(); renderHome();
     }
 
     function toggleItemShoppingDone(id, sIdx) {
@@ -2463,7 +2483,12 @@
     }
 
     function deleteItem(id) {
-      if (!confirm('確定要刪除這個行程嗎？')) return;
+      const it = state.data.days[state.dayIdx].items.find(i => i.id === id);
+      if (!confirm(it && it.wishId ? '確定要刪除這個行程嗎？對應的願望會回到「想去」狀態。' : '確定要刪除這個行程嗎？')) return;
+      if (it && it.wishId) {
+        const w = state.data.wishlist.find(x => x.id === it.wishId);
+        if (w && w.linkedItemId === id) clearWishLink(w);
+      }
       state.data.days[state.dayIdx].items = state.data.days[state.dayIdx].items.filter(i => i.id !== id);
       saveData(); renderAll(); showToast('已刪除行程');
     }
@@ -2541,6 +2566,40 @@ function openFlightModal(id) {
       if (/神戶|神戸|三宮|須磨|姬路|MOSAIC|umie|瑪林匹亞|明石|元町|北野|異人館|六甲|有馬/.test(text)) return '神戶';
       return '其他';
     }
+    function findWishLink(w) {
+      if (!w.linkedItemId) return null;
+      for (let d = 0; d < state.data.days.length; d++) {
+        const item = state.data.days[d].items.find(i => i.id === w.linkedItemId);
+        if (item) return { dayIdx: d, day: state.data.days[d], item };
+      }
+      return null;
+    }
+    function clearWishLink(w) {
+      delete w.linkedItemId; delete w.linkedMode; delete w.linkedSummary;
+      if (w.status === 'done') w.status = 'normal';
+    }
+    function unscheduleWish(wishId) {
+      const w = state.data.wishlist.find(x => x.id === wishId);
+      if (!w) return;
+      const link = findWishLink(w);
+      if (!confirm(`確定要取消「${w.name}」的排入嗎？每日行程裡的那一項會一起移除。`)) return;
+      if (link) {
+        if (w.linkedMode === 'note') {
+          link.item.note = (link.item.note || '').replace(w.linkedSummary || '', '').replace(/\n{2,}/g, '\n').trim();
+        } else {
+          link.day.items = link.day.items.filter(i => i.id !== link.item.id);
+        }
+      }
+      clearWishLink(w);
+      saveData(); renderAll(); showToast(`已取消排入「${w.name}」`);
+    }
+    function jumpToWishDay(wishId) {
+      const w = state.data.wishlist.find(x => x.id === wishId);
+      const link = w && findWishLink(w);
+      if (!link) return;
+      state.dayIdx = link.dayIdx;
+      switchTab('itinerary');
+    }
     function setWishFilter(cat) { state.wishFilter = cat; renderWishlist(); }
     function setWishCity(city) { state.wishCity = city; renderWishlist(); }
     function renderWishlist() {
@@ -2581,6 +2640,7 @@ function openFlightModal(id) {
                   ${w.area ? `<span class="mag-badge badge-neutral">${esc(w.area)}</span>` : ''}
                 </div>
                 <span class="mag-badge ${isP ? 'badge-terra-solid' : isD ? 'badge-matcha' : 'badge-neutral'}">${isP ? '待訂' : isD ? '已去/已訂' : '想去'}</span>
+                ${(() => { const lk = findWishLink(w); return lk ? `<span class="mag-badge badge-blue">已排入 ${esc(lk.day.label)}</span>` : ''; })()}
               </div>
               <h3 class="text-sm font-bold leading-snug mb-1">${esc(w.name)}</h3>
               <div class="text-xs text-[#7D7670] mb-2">${esc(w.hours || '')} ${w.price ? '・' + esc(w.price) : ''}</div>
@@ -2589,7 +2649,10 @@ function openFlightModal(id) {
             <div class="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2.5 border-t border-[#F0ECE4]">
               <div class="flex gap-1.5">
                 <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="mag-btn text-xs px-2.5 py-1 rounded-full text-[#4A748C]">地圖</a>
-                <button onclick="openSyncWishModal('${w.id}')" class="mag-btn mag-btn-primary text-xs px-2.5 py-1 rounded-full">＋排入行程</button>
+                ${findWishLink(w)
+                  ? `<button onclick="jumpToWishDay('${w.id}')" class="mag-btn mag-btn-primary text-xs px-2.5 py-1 rounded-full">查看行程</button>
+                     <button onclick="unscheduleWish('${w.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-full hover:text-[#C96A4B]">取消排入</button>`
+                  : `<button onclick="openSyncWishModal('${w.id}')" class="mag-btn mag-btn-primary text-xs px-2.5 py-1 rounded-full">＋排入行程</button>`}
               </div>
               <div class="flex gap-1">
                 <button onclick="openWishModal('${w.id}')" class="mag-btn text-xs px-2 py-1 rounded-lg">編輯</button>
@@ -2634,10 +2697,16 @@ function openFlightModal(id) {
       document.getElementById('sw-wish-id').value = w.id;
       document.getElementById('sw-wish-name').textContent = `[${w.cat}] ${w.name}`;
       document.getElementById('sw-wish-meta').textContent = [w.area, w.price, w.hours].filter(Boolean).join('・');
+      const city = wishCityOf(w);
       const daySel = document.getElementById('sw-day-idx');
-      daySel.innerHTML = state.data.days.map((d, i) => `<option value="${i}">${esc(d.label)}｜${esc(d.subtitle || '')}</option>`).join('');
-      daySel.value = state.dayIdx;
-      document.getElementById('sw-mode').value = 'note';
+      daySel.innerHTML = state.data.days.map((d, i) => {
+        const sameCity = city !== '其他' && `${d.label} ${d.subtitle || ''}`.includes(city);
+        return `<option value="${i}">${sameCity ? '★ ' : ''}${esc(d.label)}｜${esc(d.subtitle || '')}</option>`;
+      }).join('');
+      const matchIdx = state.data.days.findIndex(d => city !== '其他' && `${d.label} ${d.subtitle || ''}`.includes(city));
+      daySel.value = matchIdx >= 0 ? matchIdx : state.dayIdx;
+      document.getElementById('sw-mode').value = 'new';
+      document.getElementById('sw-time').value = w.cat === '美食' ? '12:00' : '10:00';
       toggleSyncWishTarget();
       refreshSyncWishItems();
       openModal('sync-wish-modal');
@@ -2646,9 +2715,23 @@ function openFlightModal(id) {
     function toggleSyncWishTarget() {
       const mode = document.getElementById('sw-mode').value;
       document.getElementById('sw-target-wrap').classList.toggle('hidden', mode !== 'note');
+      document.getElementById('sw-time-wrap').classList.toggle('hidden', mode === 'note');
+      updateSyncWishCityHint();
+    }
+    function updateSyncWishCityHint() {
+      const w = state.data.wishlist.find(x => x.id === document.getElementById('sw-wish-id').value);
+      const hint = document.getElementById('sw-city-hint');
+      if (!w || !hint) return;
+      const city = wishCityOf(w);
+      const d = state.data.days[Number(document.getElementById('sw-day-idx').value) || 0];
+      if (!d || city === '其他') { hint.textContent = ''; return; }
+      const same = `${d.label} ${d.subtitle || ''}`.includes(city);
+      hint.textContent = same ? `✓ 這天是${city}行程，地區吻合` : `⚠ 這是${city}的願望，這天的行程看起來不在${city}，確定要排這天嗎？`;
+      hint.style.color = same ? '#5B7F6A' : '#C96A4B';
     }
 
     function refreshSyncWishItems() {
+      updateSyncWishCityHint();
       const dIdx = Number(document.getElementById('sw-day-idx').value) || 0;
       const items = state.data.days[dIdx]?.items || [];
       const sel = document.getElementById('sw-target-item');
@@ -2677,11 +2760,14 @@ function openFlightModal(id) {
           return;
         }
         targetItem.note = targetItem.note ? `${targetItem.note}\n${summary}` : summary;
+        w.linkedItemId = targetItem.id; w.linkedMode = 'note'; w.linkedSummary = summary;
         showToast(`已將「${w.name}」加入 ${day.label} 備註`);
       } else {
+        const newItemId = 'it-' + Date.now();
         day.items.push({
-          id: 'it-' + Date.now(),
-          time: '待排定',
+          id: newItemId,
+          wishId: w.id,
+          time: document.getElementById('sw-time').value || '待排定',
           cat: w.cat || '景點',
           title: w.name,
           transport: '步行',
@@ -2695,6 +2781,7 @@ function openFlightModal(id) {
           shoppingDone: {},
           photo: ''
         });
+        w.linkedItemId = newItemId; w.linkedMode = 'new'; delete w.linkedSummary;
         showToast(`已新增「${w.name}」至 ${day.label}`);
       }
       saveData();
@@ -2747,12 +2834,35 @@ function openFlightModal(id) {
       };
       if (id) {
         const i = state.data.wishlist.findIndex(x => x.id === id);
-        if (i !== -1) state.data.wishlist[i] = obj;
+        if (i !== -1) {
+          const old = state.data.wishlist[i];
+          obj.linkedItemId = old.linkedItemId; obj.linkedMode = old.linkedMode; obj.linkedSummary = old.linkedSummary;
+          state.data.wishlist[i] = obj;
+          const link = findWishLink(obj);
+          if (link && obj.linkedMode === 'new') {
+            link.item.title = obj.name; link.item.cat = obj.cat || '景點';
+            link.item.note = [obj.area, obj.hours, obj.price, obj.note].filter(Boolean).join('・');
+            link.item.pending = obj.status === 'pending';
+          } else if (link && obj.linkedMode === 'note') {
+            const newSummary = `[願望・${obj.cat}] ${obj.name}${obj.price ? ` (${obj.price})` : ''}${obj.note ? ` - ${obj.note}` : ''}`;
+            link.item.note = (link.item.note || '').replace(obj.linkedSummary || '', newSummary);
+            obj.linkedSummary = newSummary;
+          }
+        }
       } else state.data.wishlist.unshift(obj);
       saveData(); closeModal('wish-modal'); renderAll(); showToast('已儲存願望項目');
     }
     function deleteWish(id) {
-      if (!confirm('確定要刪除這個願望項目嗎？')) return;
+      const w = state.data.wishlist.find(x => x.id === id);
+      const link = w && findWishLink(w);
+      if (!confirm(link ? '確定要刪除這個願望項目嗎？每日行程裡排入的那一項也會一起移除。' : '確定要刪除這個願望項目嗎？')) return;
+      if (link) {
+        if (w.linkedMode === 'note') {
+          link.item.note = (link.item.note || '').replace(w.linkedSummary || '', '').replace(/\n{2,}/g, '\n').trim();
+        } else {
+          link.day.items = link.day.items.filter(i => i.id !== link.item.id);
+        }
+      }
       state.data.wishlist = state.data.wishlist.filter(x => x.id !== id);
       saveData(); renderAll(); showToast('已刪除願望項目');
     }
