@@ -1098,7 +1098,7 @@
             <option value="盥洗藥品">盥洗藥品</option>
             <option value="其他用品">其他用品</option>
           </select>
-          <select id="pack-owner" class="mag-input sm:w-28 shrink-0"></select>
+          <select id="pack-owner" class="mag-input sm:w-36 shrink-0"></select>
           <input id="pack-input" class="mag-input" placeholder="新增要帶的行李物品..." />
           <button type="submit" class="mag-btn mag-btn-primary text-xs px-4 shrink-0">新增</button>
         </form>
@@ -3304,7 +3304,7 @@ function openFlightModal(id) {
 
       const ownerSel = document.getElementById('pack-owner');
       if (ownerSel && !ownerSel.options.length) {
-        ownerSel.innerHTML = `<option value="">誰負責（選填）</option>` + state.data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+        ownerSel.innerHTML = `<option value="">誰負責</option>` + state.data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
       }
       const packKw = (state.packSearch || '').trim().toLowerCase();
       const pack = state.data.packing.filter(x => !packKw || x.text.toLowerCase().includes(packKw));
