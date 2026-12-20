@@ -629,7 +629,9 @@
         <button data-tab="home" onclick="switchTab('home')" class="nav-tab active">首頁總覽</button>
         <button data-tab="itinerary" onclick="switchTab('itinerary')" class="nav-tab">每日行程</button>
         <button data-tab="wishlist" onclick="switchTab('wishlist')" class="nav-tab">願望清單</button>
-        <button data-tab="checklist" onclick="switchTab('checklist')" class="nav-tab">清單＆住宿</button>
+        <button data-tab="checklist" onclick="switchTab('checklist')" class="nav-tab">住宿候補</button>
+        <button data-tab="prep" onclick="switchTab('prep')" class="nav-tab">票券＆提醒</button>
+        <button data-tab="packing" onclick="switchTab('packing')" class="nav-tab">打包清單</button>
         <button data-tab="budget" onclick="switchTab('budget')" class="nav-tab">記帳統計</button>
       </nav>
     </div>
@@ -1019,9 +1021,14 @@
           </div>
           <button onclick="openHotelCandidateModal()" class="mag-btn text-xs px-3 py-1.5 rounded-full">＋新增候補</button>
         </div>
-        <div id="hotel-candidates-container" class="grid sm:grid-cols-2 gap-3"></div>
+        <div id="hotel-city-filters" class="flex flex-wrap gap-1.5"></div>
+        <div id="hotel-candidates-container" class="space-y-5"></div>
       </div>
 
+    </section>
+
+    <!-- ==================== 分頁：票券預約＆行前提醒 ==================== -->
+    <section id="view-prep" class="tab-view hidden space-y-5">
       <!-- 票券預約與行前準備 -->
       <div class="mag-card p-5 space-y-3">
         <div class="flex items-center justify-between">
@@ -1037,7 +1044,10 @@
         </form>
         <div id="prep-list" class="space-y-2"></div>
       </div>
+    </section>
 
+    <!-- ==================== 分頁：行李打包清單 ==================== -->
+    <section id="view-packing" class="tab-view hidden space-y-5">
       <!-- 行李打包清單 -->
       <div class="mag-card p-5 space-y-3">
         <div class="flex items-center justify-between">
@@ -1401,10 +1411,19 @@
       </div>
       <form onsubmit="saveHotelCandidate(event)" class="space-y-3">
         <input type="hidden" id="hc-id" />
-        <div class="grid grid-cols-2 gap-2.5">
+        <div class="grid grid-cols-3 gap-2.5">
           <div>
-            <label class="text-xs text-[#7D7670] block mb-1">區域／站點</label>
-            <input id="hc-area" class="mag-input" placeholder="例：神戶三宮" required />
+            <label class="text-xs text-[#7D7670] block mb-1">地區</label>
+            <select id="hc-city" class="mag-input">
+              <option value="京都">京都</option>
+              <option value="大阪">大阪</option>
+              <option value="神戶">神戶</option>
+              <option value="其他">其他</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-xs text-[#7D7670] block mb-1">詳細區域／站點</label>
+            <input id="hc-area" class="mag-input" placeholder="例：三宮・河原町・難波" />
           </div>
           <div>
             <label class="text-xs text-[#7D7670] block mb-1">每晚預算參考</label>
@@ -1938,7 +1957,7 @@
       };
     }
 
-    let state = { data: null, tab: 'home', dayIdx: 2, wishFilter: '全部', wishCity: '全部地區' };
+    let state = { data: null, tab: 'home', dayIdx: 2, wishFilter: '全部', wishCity: '全部地區', hotelCity: '全部地區' };
 
     function loadData() {
       try {
@@ -2867,7 +2886,9 @@ function openFlightModal(id) {
       saveData(); renderAll(); showToast('已刪除願望項目');
     }
 
-    // ==================== 清單＆住宿（含候補清單與地圖連動） ====================
+    function setHotelCity(city) { state.hotelCity = city; renderChecklist(); }
+
+    // ==================== 住宿候補（含候補清單與地圖連動） ====================
     function renderChecklist() {
       ensureDefaults();
       document.getElementById('hotels-container').innerHTML = state.data.hotels.map(h => {
@@ -2894,35 +2915,51 @@ function openFlightModal(id) {
 
       const cands = state.data.hotelCandidates || [];
       const candEl = document.getElementById('hotel-candidates-container');
-      if (cands.length === 0) {
-        candEl.innerHTML = `<div class="sm:col-span-2 text-xs text-[#7D7670] py-2">尚無住宿候補參考，點擊「＋新增候補」加入想比較的飯店。</div>`;
-      } else {
-        candEl.innerHTML = cands.map(c => {
-          const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name + ' ' + (c.area || ''))}`;
-          return `
-            <div class="border border-[#EAE5DC] rounded-2xl bg-[#FAF8F4] p-3.5 flex flex-col justify-between">
-              <div>
-                <div class="flex items-center justify-between gap-1.5 mb-1.5">
-                  <span class="mag-badge badge-blue">${esc(c.area)}</span>
-                  ${c.price ? `<span class="font-zen text-xs font-bold text-[#3A3633]">${esc(c.price)}</span>` : ''}
-                </div>
-                <div class="font-zen text-sm font-bold text-[#3A3633]">${esc(c.name)}</div>
-                ${c.note ? `<div class="text-xs text-[#7D7670] mt-1 leading-relaxed">${esc(c.note)}</div>` : ''}
+      const filterEl = document.getElementById('hotel-city-filters');
+      filterEl.innerHTML = ['全部地區', ...WISH_CITIES].map(city => {
+        const n = city === '全部地區' ? cands.length : cands.filter(c => wishCityOf(c) === city).length;
+        const active = state.hotelCity === city;
+        return `<button onclick="setHotelCity('${city}')" class="mag-btn text-xs px-3 py-1.5 rounded-full ${active ? 'mag-btn-primary' : ''}">${city} <span class="opacity-70">${n}</span></button>`;
+      }).join('');
+      const cardHtml = c => {
+        const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.name + ' ' + wishCityOf(c) + ' ' + (c.area || ''))}`;
+        return `
+          <div class="border border-[#EAE5DC] rounded-2xl bg-[#FAF8F4] p-3.5 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1.5 mb-1.5">
+                <span class="mag-badge badge-blue">${esc(c.area || wishCityOf(c))}</span>
+                ${c.price ? `<span class="font-zen text-xs font-bold text-[#3A3633]">${esc(c.price)}</span>` : ''}
               </div>
-              <div class="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2 border-t border-[#EAE5DC]">
-                <div class="flex gap-1.5">
-                  <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="mag-btn text-xs px-2.5 py-1 rounded-full text-[#4A748C]">地圖</a>
-                  <button onclick="promoteCandidateToHotel('${c.id}')" class="mag-btn mag-btn-primary text-xs px-2.5 py-1 rounded-full">設為正式住宿</button>
-                </div>
-                <div class="flex gap-1">
-                  <button onclick="openHotelCandidateModal('${c.id}')" class="text-[11px] text-[#5B7F6A] hover:underline cursor-pointer">編</button>
-                  <button onclick="deleteHotelCandidate('${c.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer">刪</button>
-                </div>
+              <div class="font-zen text-sm font-bold text-[#3A3633]">${esc(c.name)}</div>
+              ${c.note ? `<div class="text-xs text-[#7D7670] mt-1 leading-relaxed">${esc(c.note)}</div>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-1.5 mt-3 pt-2 border-t border-[#EAE5DC]">
+              <div class="flex gap-1.5">
+                <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="mag-btn text-xs px-2.5 py-1 rounded-full text-[#4A748C]">地圖</a>
+                <button onclick="promoteCandidateToHotel('${c.id}')" class="mag-btn mag-btn-primary text-xs px-2.5 py-1 rounded-full">設為正式住宿</button>
+              </div>
+              <div class="flex gap-1">
+                <button onclick="openHotelCandidateModal('${c.id}')" class="text-[11px] text-[#5B7F6A] hover:underline cursor-pointer">編</button>
+                <button onclick="deleteHotelCandidate('${c.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer">刪</button>
               </div>
             </div>
-          `;
-        }).join('');
-      }
+          </div>`;
+      };
+      const citiesToShow = state.hotelCity === '全部地區' ? WISH_CITIES : [state.hotelCity];
+      const grouped = citiesToShow.map(city => {
+        const list = cands.filter(c => wishCityOf(c) === city);
+        if (!list.length) return '';
+        return `
+          <section>
+            <div class="flex items-center gap-2 mb-2.5">
+              <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${WISH_CITY_COLORS[city]}"></span>
+              <h3 class="font-zen text-sm font-bold text-[#3A3633]">${city}</h3>
+              <span class="text-[11px] text-[#9E968E]">${list.length} 間</span>
+            </div>
+            <div class="grid sm:grid-cols-2 gap-3">${list.map(cardHtml).join('')}</div>
+          </section>`;
+      }).join('');
+      candEl.innerHTML = grouped || `<div class="text-xs text-[#7D7670] py-2">${cands.length ? '這個地區還沒有住宿候補，點「＋新增候補」加入。' : '尚無住宿候補參考，點擊「＋新增候補」加入想比較的飯店。'}</div>`;
 
       const prep = state.data.prep;
       const prDone = prep.filter(p => p.done).length;
@@ -3012,7 +3049,8 @@ function openFlightModal(id) {
       const c = id ? state.data.hotelCandidates.find(x => x.id === id) : null;
       document.getElementById('hc-modal-title').textContent = c ? '編輯住宿候補' : '新增住宿候補';
       document.getElementById('hc-id').value = c ? c.id : '';
-      document.getElementById('hc-area').value = c ? c.area : '';
+      document.getElementById('hc-city').value = c ? wishCityOf(c) : (state.hotelCity !== '全部地區' ? state.hotelCity : '京都');
+      document.getElementById('hc-area').value = c ? c.area || '' : '';
       document.getElementById('hc-price').value = c ? c.price || '' : '';
       document.getElementById('hc-name').value = c ? c.name : '';
       document.getElementById('hc-note').value = c ? c.note || '' : '';
@@ -3024,6 +3062,7 @@ function openFlightModal(id) {
       const id = document.getElementById('hc-id').value;
       const obj = {
         id: id || 'hc-' + Date.now(),
+        city: document.getElementById('hc-city').value,
         area: document.getElementById('hc-area').value.trim(),
         price: document.getElementById('hc-price').value.trim(),
         name: document.getElementById('hc-name').value.trim(),
@@ -3051,7 +3090,7 @@ function openFlightModal(id) {
         id: 'ht-' + Date.now(),
         dates: '日期請點擊編輯',
         name: c.name,
-        address: c.area,
+        address: `${wishCityOf(c)}${c.area ? '・' + c.area : ''}`,
         order: c.price ? `參考 ${c.price}` : '待訂',
         status: 'pending'
       });
