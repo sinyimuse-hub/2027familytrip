@@ -915,7 +915,7 @@
             <span id="home-pending-count" class="text-sm font-zen text-[#B4502E]">0 項</span>
           </h2>
         </div>
-        <p class="text-xs text-[#8D5A47] mb-3">自動偵測尚未確認的航班、住宿、行程與願望清單；改為「已確認」後會自動移出提醒。</p>
+        <p class="text-xs text-[#8D5A47] mb-3">自動偵測尚未確認的航班、住宿、行程、願望清單與票券提醒；確認或完成後會自動移出提醒。</p>
         <div id="home-pending-list" class="space-y-2"></div>
       </div>
 
@@ -2255,7 +2255,8 @@
         document.getElementById('home-pending-list').innerHTML = `<div class="text-sm text-[#5B7F6A]">目前沒有待訂項目，所有規劃皆已確認。</div>`;
       } else {
         wrap.className = 'mag-card-pending p-5';
-        document.getElementById('home-pending-list').innerHTML = pendingItems.slice(0, 8).map(p => `
+        const shownPending = state.showAllPending ? pendingItems : pendingItems.slice(0, 8);
+        document.getElementById('home-pending-list').innerHTML = shownPending.map(p => `
           <div onclick="${p.action}" class="bg-white border border-[#E6B29B] rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 cursor-pointer text-xs sm:text-sm hover:shadow-sm transition">
             <div class="flex items-center gap-2 min-w-0">
               <span class="mag-badge badge-terra-solid shrink-0">${p.type}</span>
@@ -2263,7 +2264,7 @@
             </div>
             <span class="text-[11px] font-bold text-[#C96A4B] shrink-0">前往 →</span>
           </div>
-        `).join('');
+        `).join('') + (pendingItems.length > 8 ? `<button onclick="state.showAllPending = !state.showAllPending; renderHome();" class="mag-btn w-full py-2 text-xs rounded-xl">${state.showAllPending ? '收合提醒' : `展開全部 ${pendingItems.length} 項提醒`}</button>` : '');
       }
 
       let totalTasks = 0, doneTasks = 0, totalYen = 0;
