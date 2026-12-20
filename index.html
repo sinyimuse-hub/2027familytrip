@@ -968,7 +968,10 @@
         </div>
         <div class="flex items-center justify-between mt-2.5 text-xs text-[#7D7670]">
           <span id="day-summary-meta">共 0 項行程</span>
-          <button onclick="deleteCurrentDay()" id="btn-del-day" class="underline hover:text-[#C96A4B] cursor-pointer">刪除此日</button>
+          <span class="flex items-center gap-3 shrink-0">
+            <button onclick="openDayEditModal()" class="underline hover:text-[#5B7F6A] cursor-pointer">編輯此日</button>
+            <button onclick="deleteCurrentDay()" id="btn-del-day" class="underline hover:text-[#C96A4B] cursor-pointer">刪除此日</button>
+          </span>
         </div>
       </div>
 
@@ -1210,6 +1213,27 @@
           </div>
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存行程</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- 1.5 編輯當日標籤 Modal -->
+  <div id="day-edit-modal" class="modal-backdrop" onclick="backdropClose(event, 'day-edit-modal')">
+    <div class="modal-sheet anim-fade-up">
+      <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-[#EAE5DC]">
+        <h3 class="font-zen text-base font-bold">編輯這天的標籤</h3>
+        <button onclick="closeModal('day-edit-modal')" class="mag-btn px-3 py-1 text-xs rounded-full">關閉</button>
+      </div>
+      <form onsubmit="saveDayEdit(event)" class="space-y-3">
+        <div>
+          <label class="text-xs text-[#7D7670] block mb-1">日期膠囊文字（上方那排按鈕顯示的）</label>
+          <input id="day-label-input" class="mag-input" placeholder="例：3/16 京都" maxlength="20" />
+        </div>
+        <div>
+          <label class="text-xs text-[#7D7670] block mb-1">當日主題（顯示在 DAY 標籤旁邊）</label>
+          <input id="day-subtitle-input" class="mag-input" placeholder="例：京都・嵐山與祇園" maxlength="40" />
+        </div>
+        <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存</button>
       </form>
     </div>
   </div>
@@ -2195,7 +2219,7 @@
         const active = i === state.dayIdx;
         const hasPending = d.items.some(it => it.pending);
         const cls = active ? (hasPending ? 'day-pill active-pending' : 'day-pill active') : 'day-pill';
-        return `<button onclick="selectDay(${i})" class="${cls}">${esc(d.label)}</button>`;
+        return `<button onclick="selectDay(${i})" class="${cls}">${esc(d.label)}${active ? ' <span onclick="event.stopPropagation(); openDayEditModal()" title="編輯這天的標籤" class="opacity-80 hover:opacity-100">✎</span>' : ''}</button>`;
       }).join('');
 
       const day = days[state.dayIdx];
@@ -2316,6 +2340,22 @@
       });
       state.dayIdx = n - 1;
       saveData(); renderAll(); showToast(`已新增 Day ${n}`);
+    }
+
+    function openDayEditModal() {
+      const day = state.data.days[state.dayIdx];
+      document.getElementById('day-label-input').value = day.label || '';
+      document.getElementById('day-subtitle-input').value = day.subtitle || '';
+      openModal('day-edit-modal');
+    }
+    function saveDayEdit(e) {
+      e.preventDefault();
+      const label = document.getElementById('day-label-input').value.trim();
+      if (!label) { showToast('日期膠囊文字不能空白'); return; }
+      const day = state.data.days[state.dayIdx];
+      day.label = label;
+      day.subtitle = document.getElementById('day-subtitle-input').value.trim();
+      saveData(); closeModal('day-edit-modal'); renderAll(); showToast('已更新這天的標籤');
     }
 
     function deleteCurrentDay() {
