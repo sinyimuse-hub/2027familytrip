@@ -1552,6 +1552,37 @@
     </div>
   </div>
 
+  <!-- 5b. 票券提醒編輯 Modal -->
+  <div id="prep-modal" class="modal-backdrop" onclick="backdropClose(event, 'prep-modal')">
+    <div class="modal-sheet anim-fade-up">
+      <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-[#EAE5DC]">
+        <h3 class="font-zen text-base font-bold">編輯票券／行前提醒</h3>
+        <button onclick="closeModal('prep-modal')" class="mag-btn px-3 py-1 text-xs rounded-full">關閉</button>
+      </div>
+      <form onsubmit="savePrep(event)" class="space-y-3">
+        <input type="hidden" id="pr-id" />
+        <div>
+          <label class="text-xs text-[#7D7670] block mb-1">提醒內容</label>
+          <input id="pr-text" class="mag-input" required />
+        </div>
+        <div>
+          <label class="text-xs text-[#7D7670] block mb-1">搶訂／截止日期（選填）</label>
+          <input id="pr-due" type="date" class="mag-input" />
+        </div>
+        <div>
+          <label class="text-xs text-[#7D7670] block mb-1">連結到每日行程（選填）</label>
+          <select id="pr-day" class="mag-input" onchange="refreshPrepItems()"></select>
+        </div>
+        <div id="pr-item-wrap">
+          <label class="text-xs text-[#7D7670] block mb-1">連結哪一項行程？</label>
+          <select id="pr-item" class="mag-input"></select>
+          <p class="text-[11px] text-[#7D7670] mt-1">連結後：勾選完成會自動取消該行程的「待訂」標籤，取消勾選則自動恢復。</p>
+        </div>
+        <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存提醒</button>
+      </form>
+    </div>
+  </div>
+
   <!-- 6. 記帳 Modal（支援多人分帳） -->
   <div id="expense-modal" class="modal-backdrop" onclick="backdropClose(event, 'expense-modal')">
     <div class="modal-sheet anim-fade-up">
@@ -2215,6 +2246,7 @@
         if (it.pending) pendingItems.push({ type: `D${dIdx + 1}`, title: it.title, action: `jumpToDay(${dIdx})` });
       }));
       wishlist.forEach(w => { if (w.status === 'pending') pendingItems.push({ type: '願望', title: w.name, action: `switchTab('wishlist')` }); });
+      (state.data.prep || []).forEach(p => { if (!p.done) pendingItems.push({ type: '票券', title: p.text, action: `switchTab('prep')` }); });
 
       const wrap = document.getElementById('home-pending-wrapper');
       document.getElementById('home-pending-count').textContent = `${pendingItems.length} 項待處理`;
@@ -2491,11 +2523,13 @@
         links: document.getElementById('item-links').value.trim(),
         shopping: document.getElementById('item-shopping').value.trim(),
         shoppingDone: existing?.shoppingDone || {},
+        wishId: existing?.wishId,
         photo: itemPhotoDraft || ''
       };
       if (id) {
         const idx = arr.findIndex(i => i.id === id);
         if (idx !== -1) arr[idx] = obj;
+        (state.data.prep || []).forEach(p => { if (p.linkedItemId === id) p.done = !obj.pending; });
       } else arr.push(obj);
       saveData(); closeModal('item-modal'); renderAll();
       showToast(id ? '行程已更新' : '已新增行程');
@@ -2508,6 +2542,7 @@
         const w = state.data.wishlist.find(x => x.id === it.wishId);
         if (w && w.linkedItemId === id) clearWishLink(w);
       }
+      (state.data.prep || []).forEach(p => { if (p.linkedItemId === id) delete p.linkedItemId; });
       state.data.days[state.dayIdx].items = state.data.days[state.dayIdx].items.filter(i => i.id !== id);
       saveData(); renderAll(); showToast('已刪除行程');
     }
@@ -2965,15 +3000,33 @@ function openFlightModal(id) {
       const prDone = prep.filter(p => p.done).length;
       document.getElementById('prep-progress-text').textContent = `${prDone} / ${prep.length}`;
       document.getElementById('prep-progress-bar').style.width = `${prep.length ? Math.round((prDone / prep.length) * 100) : 0}%`;
-      document.getElementById('prep-list').innerHTML = prep.map(p => `
+      const todayStr = new Date().toLocaleDateString('en-CA');
+      const sortedPrep = [...prep].sort((a, b) =>
+        (a.done - b.done) || ((a.dueDate || '9999') < (b.dueDate || '9999') ? -1 : (a.dueDate || '9999') > (b.dueDate || '9999') ? 1 : 0));
+      document.getElementById('prep-list').innerHTML = sortedPrep.map(p => {
+        const link = findPrepLink(p);
+        let dueBadge = '';
+        if (p.dueDate) {
+          const [, m, d] = p.dueDate.split('-');
+          const label = p.done ? `${Number(m)}/${Number(d)}` : p.dueDate < todayStr ? `${Number(m)}/${Number(d)} 已逾期` : p.dueDate === todayStr ? '今天搶訂' : `${Number(m)}/${Number(d)} 搶訂`;
+          const cls = !p.done && p.dueDate <= todayStr ? 'badge-terra-solid' : 'badge-gold';
+          dueBadge = `<span class="mag-badge ${cls}">${label}</span>`;
+        }
+        return `
         <div class="border border-[#EAE5DC] rounded-xl px-3.5 py-2.5 flex items-start justify-between gap-2 bg-[#FAF8F4]">
-          <label class="flex items-start gap-2.5 flex-1 cursor-pointer">
+          <label class="flex items-start gap-2.5 flex-1 min-w-0 cursor-pointer">
             <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePrep('${p.id}')" class="mag-check mt-0.5" />
-            <span class="text-xs sm:text-sm leading-relaxed ${p.done ? 'line-through text-[#7D7670]' : ''}">${esc(p.text)}</span>
+            <span class="min-w-0">
+              <span class="block text-xs sm:text-sm leading-relaxed ${p.done ? 'line-through text-[#7D7670]' : ''}">${esc(p.text)}</span>
+              ${(dueBadge || link) ? `<span class="flex flex-wrap gap-1.5 mt-1.5">${dueBadge}${link ? `<span class="mag-badge badge-blue">已連結 ${esc(link.day.label)}・${esc(link.item.title)}</span>` : ''}</span>` : ''}
+            </span>
           </label>
-          <button onclick="deletePrep('${p.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline shrink-0 mt-1 cursor-pointer">刪</button>
-        </div>
-      `).join('');
+          <span class="flex gap-2 shrink-0 mt-1">
+            <button onclick="openPrepModal('${p.id}')" class="text-[11px] text-[#5B7F6A] hover:underline cursor-pointer">編輯</button>
+            <button onclick="deletePrep('${p.id}')" class="text-[11px] text-[#7D7670] hover:text-[#C96A4B] underline cursor-pointer">刪</button>
+          </span>
+        </div>`;
+      }).join('');
 
       const pack = state.data.packing;
       const pkDone = pack.filter(p => p.done).length;
@@ -3104,13 +3157,70 @@ function openFlightModal(id) {
       state.data.prep.unshift({ id: 'pr-' + Date.now(), text: inp.value.trim(), done: false });
       inp.value = ''; saveData(); renderChecklist();
     }
+    function findPrepLink(p) {
+      if (!p.linkedItemId) return null;
+      for (let d = 0; d < state.data.days.length; d++) {
+        const item = state.data.days[d].items.find(i => i.id === p.linkedItemId);
+        if (item) return { dayIdx: d, day: state.data.days[d], item };
+      }
+      return null;
+    }
+    function syncPrepToItem(p) {
+      const link = findPrepLink(p);
+      if (!link) return;
+      link.item.pending = !p.done;
+      if (link.item.wishId) {
+        const w = state.data.wishlist.find(x => x.id === link.item.wishId);
+        if (w && w.status !== 'done') w.status = link.item.pending ? 'pending' : 'normal';
+      }
+    }
     function togglePrep(id) {
       const p = state.data.prep.find(x => x.id === id);
-      if (p) { p.done = !p.done; saveData(); renderChecklist(); }
+      if (!p) return;
+      p.done = !p.done;
+      syncPrepToItem(p);
+      saveData(); renderAll();
     }
     function deletePrep(id) {
+      if (!confirm('確定要刪除這條提醒嗎？')) return;
       state.data.prep = state.data.prep.filter(x => x.id !== id);
-      saveData(); renderChecklist();
+      saveData(); renderAll();
+    }
+    function openPrepModal(id) {
+      const p = state.data.prep.find(x => x.id === id);
+      if (!p) return;
+      document.getElementById('pr-id').value = p.id;
+      document.getElementById('pr-text').value = p.text;
+      document.getElementById('pr-due').value = p.dueDate || '';
+      const link = findPrepLink(p);
+      const daySel = document.getElementById('pr-day');
+      daySel.innerHTML = `<option value="">不連結行程</option>` +
+        state.data.days.map((d, i) => `<option value="${i}">${esc(d.label)}｜${esc(d.subtitle || '')}</option>`).join('');
+      daySel.value = link ? String(link.dayIdx) : '';
+      refreshPrepItems();
+      if (link) document.getElementById('pr-item').value = link.item.id;
+      openModal('prep-modal');
+    }
+    function refreshPrepItems() {
+      const dayVal = document.getElementById('pr-day').value;
+      document.getElementById('pr-item-wrap').classList.toggle('hidden', dayVal === '');
+      if (dayVal === '') return;
+      const items = state.data.days[Number(dayVal)]?.items || [];
+      document.getElementById('pr-item').innerHTML = items.length
+        ? items.map(it => `<option value="${it.id}">${esc(it.time)} ${esc(it.title)}${it.pending ? '（待訂）' : ''}</option>`).join('')
+        : `<option value="">（這天尚無行程）</option>`;
+    }
+    function savePrep(e) {
+      e.preventDefault();
+      const p = state.data.prep.find(x => x.id === document.getElementById('pr-id').value);
+      if (!p) return;
+      p.text = document.getElementById('pr-text').value.trim();
+      p.dueDate = document.getElementById('pr-due').value || '';
+      const dayVal = document.getElementById('pr-day').value;
+      const itemId = dayVal === '' ? '' : document.getElementById('pr-item').value;
+      if (itemId) { p.linkedItemId = itemId; syncPrepToItem(p); }
+      else delete p.linkedItemId;
+      saveData(); closeModal('prep-modal'); renderAll(); showToast('提醒已儲存');
     }
 
     function handleAddPack(e) {
