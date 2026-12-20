@@ -2261,9 +2261,14 @@
       if (!day) return [];
       const city = ['京都','大阪','神戶'].find(c => `${day.label} ${day.subtitle || ''}`.includes(c)) || '';
       const skip = /早餐|午餐|晚餐|下午茶|宵夜|退房|寄放|入住|待排定|休息|自由活動/;
-      const placeHint = /Outlet|站|公園|寺|神社|城|塔|市場|百貨|飯店|機場|港|橋|街|園|館|海洋世界|USJ|環球/;
+      const seen = new Set();
       const places = day.items.map(i => (i.title || '').replace(/^(移動至|返回|前往|搭乘|步行至|移動)/, '').trim())
-        .filter(t => t && (!skip.test(t) || placeHint.test(t)) && !/^逛街/.test(t));
+        .filter(t => {
+          if (!t || skip.test(t)) return false;
+          const key = /Outlet/i.test(t) ? 'outlet' : t;
+          if (seen.has(key)) return false;
+          seen.add(key); return true;
+        });
       const use = places.length ? places : day.items.map(i => i.title).filter(Boolean);
       return use.map(t => city && !t.includes(city) ? `${t} ${city}` : t);
     }
