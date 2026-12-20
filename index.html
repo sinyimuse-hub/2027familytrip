@@ -444,13 +444,18 @@
       animation: trainMoveX 18s ease-in-out infinite;
     }
 
-    /* 小飛機輕盈滑行浮動 */
-    @keyframes floatPlane {
-      0%, 100% { transform: translate(0, 0) rotate(-3deg); }
-      50% { transform: translate(14px, -7px) rotate(2deg); }
+    /* 小飛機橫越整個天空，帶一點上下起伏 */
+    @keyframes flyAcross {
+      0% { transform: translate(-245px, 12px) rotate(-2deg); opacity: 0; }
+      6% { opacity: 1; }
+      25% { transform: translate(-75px, -3px) rotate(1.5deg); }
+      50% { transform: translate(95px, 7px) rotate(-1deg); }
+      75% { transform: translate(265px, -5px) rotate(1.5deg); }
+      94% { opacity: 1; }
+      100% { transform: translate(448px, 3px) rotate(-2deg); opacity: 0; }
     }
     .anim-plane {
-      animation: floatPlane 6s ease-in-out infinite;
+      animation: flyAcross 20s linear infinite;
     }
 
     /* 櫻花花瓣飄落旋轉 */
