@@ -125,6 +125,54 @@
       margin: 0 14px;
     }
 
+    /* 登機證票根與條碼 */
+    .ticket-body { display: flex; flex-direction: column; }
+    .ticket-main { flex: 1; min-width: 0; }
+    .ticket-stub {
+      position: relative;
+      border-top: 1.5px dashed #DFD7CA;
+      background: linear-gradient(180deg, #FDFBF7 0%, #FAF5EC 100%);
+      padding: 12px 18px 14px;
+    }
+    .ticket-card-pending .ticket-stub {
+      background: linear-gradient(180deg, #FFF6EE 0%, #FDF0E2 100%);
+    }
+    .ticket-field-label {
+      font-size: 9px; letter-spacing: 0.14em; font-weight: 700;
+      color: #A79B8E; text-transform: uppercase;
+    }
+    .ticket-field-value {
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      font-size: 13px; font-weight: 700; color: #3A3633; line-height: 1.35;
+    }
+    .ticket-barcode {
+      height: 40px; border-radius: 4px;
+      background: repeating-linear-gradient(90deg,
+        #3A3633 0 2px, transparent 2px 5px,
+        #3A3633 5px 6px, transparent 6px 9px,
+        #3A3633 9px 12px, transparent 12px 14px,
+        #3A3633 14px 15px, transparent 15px 19px,
+        #3A3633 19px 21px, transparent 21px 24px);
+      opacity: 0.82;
+    }
+    .ticket-notch-t, .ticket-notch-b {
+      position: absolute; width: 16px; height: 16px; border-radius: 50%;
+      background-color: var(--bg-paper); border: 1px solid var(--border-soft); z-index: 2;
+      display: none;
+    }
+    @media (min-width: 640px) {
+      .ticket-body { flex-direction: row; }
+      .ticket-stub {
+        width: 150px; flex-shrink: 0;
+        border-top: none; border-left: 1.5px dashed #DFD7CA;
+        padding: 14px 16px;
+        display: flex; flex-direction: column;
+      }
+      .ticket-notch-t { display: block; top: -9px; right: 142px; }
+      .ticket-notch-b { display: block; bottom: -9px; right: 142px; }
+      .ticket-barcode { margin-top: auto; }
+    }
+
     /* 跳脫底色的天氣卡片 */
     .weather-sun {
       background: linear-gradient(135deg, #FFF8E6 0%, #FFEED1 100%);
@@ -692,7 +740,7 @@
           <h2 class="font-zen text-base font-bold text-[#3A3633]">登機證・航班資訊</h2>
           <span class="text-[11px] text-[#7D7670]">點擊機票即可編輯</span>
         </div>
-        <div id="home-flights-list" class="grid sm:grid-cols-2 gap-3.5"></div>
+        <div id="home-flights-list" class="grid gap-3.5"></div>
       </div>
 
       <!-- 顯眼的「待訂」提醒區 -->
@@ -1875,49 +1923,61 @@
           <div onclick="openFlightModal('${f.id}')" class="ticket-card ${isP ? 'ticket-card-pending' : ''} cursor-pointer">
             <div class="ticket-band">
               <div class="flex items-center gap-2 min-w-0">
-                <span class="font-zen text-[11px] font-bold tracking-wider uppercase truncate">${esc(f.label)}・${esc(airline)}${flightNo ? ' ' + esc(flightNo) : ''}</span>
+                <svg class="w-3.5 h-3.5 shrink-0 rotate-90" viewBox="0 0 24 24" fill="currentColor"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>
+                <span class="font-zen text-[11px] font-bold tracking-[0.18em] uppercase truncate">Boarding Pass・${esc(f.label)}</span>
+                <span class="text-[11px] opacity-85 truncate hidden sm:inline">${esc(airline)}${flightNo ? ' ' + esc(flightNo) : ''}</span>
               </div>
               <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/25 text-white shrink-0">${isP ? '待訂' : '已確認'}</span>
             </div>
 
-            <div class="px-5 py-4 flex items-center justify-between gap-2">
-              <div class="text-left min-w-0">
-                <div class="font-zen text-2xl font-bold leading-none text-[#3A3633] tracking-wide">${esc(depCode)}</div>
-                <div class="text-[11px] text-[#7D7670] mt-1 truncate max-w-[92px]">${esc(depName)}</div>
-                <div class="font-zen text-sm font-bold text-[#5B7F6A] mt-0.5">${esc(depTime)}</div>
-              </div>
+            <div class="ticket-body">
+              <div class="ticket-main px-5 py-4">
+                <div class="flex items-center justify-between gap-2">
+                  <div class="text-left min-w-0">
+                    <div class="ticket-field-label">From・出發</div>
+                    <div class="font-zen text-4xl font-bold leading-none text-[#3A3633] tracking-wide mt-1">${esc(depCode)}</div>
+                    <div class="text-[11px] text-[#7D7670] mt-1.5 truncate max-w-[120px]">${esc(depName)}</div>
+                    <div class="font-zen text-base font-bold ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-0.5">${esc(depTime)}</div>
+                  </div>
 
-              <div class="flex-1 flex flex-col items-center px-1 min-w-[60px]">
-                <span class="text-[10px] font-zen text-[#7D7670] mb-1">${esc(fDate)}</span>
-                <div class="w-full flex items-center gap-1">
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#C9C0B4] shrink-0"></span>
-                  <div class="flex-1 border-t-[1.5px] border-dashed border-[#C9C0B4]"></div>
-                  <svg class="w-4 h-4 shrink-0 ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} rotate-90" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
-                  </svg>
-                  <div class="flex-1 border-t-[1.5px] border-dashed border-[#C9C0B4]"></div>
-                  <span class="w-1.5 h-1.5 rounded-full bg-[#C9C0B4] shrink-0"></span>
+                  <div class="flex-1 flex flex-col items-center px-1 min-w-[70px]">
+                    <span class="text-[10px] font-zen font-bold tracking-widest text-[#7D7670] mb-1">${esc(fDate)}</span>
+                    <div class="w-full flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#C9C0B4] shrink-0"></span>
+                      <div class="flex-1 border-t-[1.5px] border-dashed border-[#C9C0B4]"></div>
+                      <svg class="w-5 h-5 shrink-0 ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} rotate-90" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/>
+                      </svg>
+                      <div class="flex-1 border-t-[1.5px] border-dashed border-[#C9C0B4]"></div>
+                      <span class="w-1.5 h-1.5 rounded-full bg-[#C9C0B4] shrink-0"></span>
+                    </div>
+                    <span class="text-[10px] tracking-[0.2em] text-[#9E968E] mt-1">直飛 NON-STOP</span>
+                  </div>
+
+                  <div class="text-right min-w-0">
+                    <div class="ticket-field-label">To・抵達</div>
+                    <div class="font-zen text-4xl font-bold leading-none text-[#3A3633] tracking-wide mt-1">${esc(arrCode)}</div>
+                    <div class="text-[11px] text-[#7D7670] mt-1.5 truncate max-w-[120px] ml-auto">${esc(arrName)}</div>
+                    <div class="font-zen text-base font-bold ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-0.5">${esc(arrTime)}</div>
+                  </div>
                 </div>
-                <span class="text-[10px] text-[#9E968E] mt-1">直飛</span>
+                ${f.note ? `<div class="text-[11px] text-[#7D7670] mt-3 pt-2.5 border-t border-dotted border-[#E4DCCF] truncate">${esc(f.note)}</div>` : ''}
               </div>
 
-              <div class="text-right min-w-0">
-                <div class="font-zen text-2xl font-bold leading-none text-[#3A3633] tracking-wide">${esc(arrCode)}</div>
-                <div class="text-[11px] text-[#7D7670] mt-1 truncate max-w-[92px]">${esc(arrName)}</div>
-                <div class="font-zen text-sm font-bold text-[#5B7F6A] mt-0.5">${esc(arrTime)}</div>
-              </div>
-            </div>
+              <span class="ticket-notch-t"></span>
+              <span class="ticket-notch-b"></span>
 
-            <span class="ticket-notch-l"></span>
-            <span class="ticket-notch-r"></span>
-            <div class="ticket-divider"></div>
-
-            <div class="px-5 py-2.5 flex items-center justify-between gap-2 text-[11px] bg-[#FAF8F4]/70">
-              <div class="truncate text-[#7D7670]">
-                <span class="font-bold text-[#3A3633]">航廈/報到：</span>${esc(terminal)}
-                ${f.note ? `<span class="mx-1.5 text-[#D5CCC0]">|</span>${esc(f.note)}` : ''}
+              <div class="ticket-stub">
+                <div class="grid grid-cols-3 sm:grid-cols-2 gap-x-3 gap-y-2.5">
+                  <div><div class="ticket-field-label">Date</div><div class="ticket-field-value">${esc(fDate)}</div></div>
+                  <div><div class="ticket-field-label">Flight</div><div class="ticket-field-value">${flightNo ? esc(flightNo) : '—'}</div></div>
+                  <div><div class="ticket-field-label">Terminal</div><div class="ticket-field-value truncate">${esc(terminal)}</div></div>
+                  <div class="hidden sm:block"><div class="ticket-field-label">Airline</div><div class="ticket-field-value truncate">${esc(airline)}</div></div>
+                </div>
+                <div class="ticket-barcode mt-3"></div>
+                <div class="text-center text-[10px] tracking-[0.3em] text-[#7D7670] mt-1.5 font-mono">${esc(depCode)}-${esc(arrCode)} ${esc(fDate)}</div>
+                <div class="text-center text-[10px] underline ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-1">點擊編輯</div>
               </div>
-              <span class="underline text-[#5B7F6A] shrink-0 font-medium">編輯</span>
             </div>
           </div>
         `;
