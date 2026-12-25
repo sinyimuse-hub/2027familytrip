@@ -105,6 +105,7 @@
     body.view-mode input[type="checkbox"] { pointer-events: none; opacity: .75; }
     body.view-mode select { pointer-events: none; opacity: .8; }
     body.view-mode #mode-btn { background: #5B7F6A; color: #fff; border-color: #5B7F6A; }
+    #mode-btn { position: fixed; right: 14px; bottom: 18px; z-index: 60; box-shadow: 0 6px 18px rgba(58,54,51,.22); font-size: 13px; padding: 10px 16px; }
     @media print {
       header, .mag-btn, button, nav, #toast { display: none !important; }
       .tab-view { display: block !important; }
@@ -673,7 +674,6 @@
           <button onclick="openBackupModal()" class="mag-btn text-xs px-3 py-1.5 rounded-full shrink-0">
             <span>備份</span>
           </button>
-          <button id="mode-btn" onclick="toggleEditMode()" class="mag-btn text-xs px-3 py-1.5 rounded-full shrink-0" title="觀看／編輯模式切換">🔒 編輯模式</button>
         </div>
       </div>
 
@@ -1745,6 +1745,8 @@
       </form>
     </div>
   </div>
+
+  <button id="mode-btn" onclick="toggleEditMode()" class="mag-btn rounded-full" title="觀看／編輯模式切換">🔒 編輯模式</button>
 
   <!-- 編輯模式密碼 Modal -->
   <div id="pin-modal" class="modal-backdrop" onclick="backdropClose(event,'pin-modal')">
