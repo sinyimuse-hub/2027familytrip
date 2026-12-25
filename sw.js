@@ -1,4 +1,4 @@
-const CACHE = 'kansai-trip-v2';
+const CACHE = 'kansai-trip-v3';
 const SHELL = ['./', 'index.html', 'manifest.json', 'icon.svg'];
 
 self.addEventListener('install', (e) => {
