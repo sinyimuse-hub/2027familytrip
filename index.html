@@ -102,6 +102,7 @@
     body.view-mode button[onclick*="changeCover"],
     body.view-mode label[for="cover-upload"],
     body.view-mode .drag-handle { display: none !important; }
+    body.view-mode .edit-only { display: none !important; }
     body.view-mode input[type="checkbox"] { pointer-events: none; opacity: .75; }
     body.view-mode select { pointer-events: none; opacity: .8; }
     body.view-mode #mode-btn { background: #5B7F6A; color: #fff; border-color: #5B7F6A; }
@@ -942,7 +943,7 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-between gap-2 mt-3">
-            <span class="text-[11px] text-[#6B645E]">支援上傳照片或直接 Ctrl+V / Cmd+V 貼上封面</span>
+            <span class="edit-only text-[11px] text-[#6B645E]">支援上傳照片或直接 Ctrl+V / Cmd+V 貼上封面</span>
             <label class="mag-btn text-xs px-3 py-1.5 rounded-full cursor-pointer">
               <span>更換封面照片</span>
               <input type="file" accept="image/*" class="hidden" onchange="handleCoverPhotoUpload(event)" />
@@ -955,7 +956,7 @@
       <div class="space-y-3">
         <div class="flex items-center justify-between px-1">
           <h2 class="font-zen text-base font-bold text-[#3A3633]">登機證・航班資訊</h2>
-          <span class="text-[11px] text-[#6B645E]">點擊機票即可編輯</span>
+          <span class="edit-only text-[11px] text-[#6B645E]">點擊機票即可編輯</span>
         </div>
         <div id="home-flights-list" class="grid gap-3.5"></div>
       </div>
@@ -2526,7 +2527,7 @@
                 </div>
                 <div class="ticket-barcode mt-3"></div>
                 <div class="text-center text-[10px] tracking-[0.3em] text-[#6B645E] mt-1.5 font-mono">${esc(depCode)}-${esc(arrCode)} ${esc(fDate)}</div>
-                <div class="text-center text-[10px] underline ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-1">點擊編輯</div>
+                <div class="edit-only text-center text-[10px] underline ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-1">點擊編輯</div>
               </div>
             </div>
           </div>
