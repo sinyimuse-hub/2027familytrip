@@ -80,6 +80,31 @@
     body.elder .mag-btn { min-height: 48px; font-size: 15px; }
     body.elder .nav-tab { font-size: 16px; padding: 15px 4px; }
     body.elder .day-pill { font-size: 15px; padding: 12px 16px; }
+    /* 觀看模式：藏起所有編輯類控制 */
+    body.view-mode button[onclick*="Modal"],
+    body.view-mode button[onclick*="delete"],
+    body.view-mode button[onclick*="Delete"],
+    body.view-mode button[onclick*="edit"],
+    body.view-mode button[onclick*="Edit"],
+    body.view-mode button[onclick*="add"],
+    body.view-mode button[onclick*="Add"],
+    body.view-mode button[onclick*="copy"],
+    body.view-mode button[onclick*="moveItem"],
+    body.view-mode button[onclick*="promote"],
+    body.view-mode button[onclick*="unschedule"],
+    body.view-mode button[onclick*="remove"],
+    body.view-mode button[onclick*="reset"],
+    body.view-mode button[onclick*="toggleItem"],
+    body.view-mode button[onclick*="togglePrep"],
+    body.view-mode button[onclick*="togglePack"],
+    body.view-mode button[onclick*="toggleWish"],
+    body.view-mode button[onclick*="toggleHotel"],
+    body.view-mode button[onclick*="changeCover"],
+    body.view-mode label[for="cover-upload"],
+    body.view-mode .drag-handle { display: none !important; }
+    body.view-mode input[type="checkbox"] { pointer-events: none; opacity: .75; }
+    body.view-mode select { pointer-events: none; opacity: .8; }
+    body.view-mode #mode-btn { background: #5B7F6A; color: #fff; border-color: #5B7F6A; }
     @media print {
       header, .mag-btn, button, nav, #toast { display: none !important; }
       .tab-view { display: block !important; }
@@ -648,6 +673,7 @@
           <button onclick="openBackupModal()" class="mag-btn text-xs px-3 py-1.5 rounded-full shrink-0">
             <span>備份</span>
           </button>
+          <button id="mode-btn" onclick="toggleEditMode()" class="mag-btn text-xs px-3 py-1.5 rounded-full shrink-0" title="觀看／編輯模式切換">🔒 編輯模式</button>
         </div>
       </div>
 
@@ -1720,6 +1746,21 @@
     </div>
   </div>
 
+  <!-- 編輯模式密碼 Modal -->
+  <div id="pin-modal" class="modal-backdrop" onclick="backdropClose(event,'pin-modal')">
+    <div class="modal-box">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-zen text-base font-bold">輸入編輯密碼</h3>
+        <button onclick="closeModal('pin-modal')" class="mag-btn text-xs px-3 py-1.5 rounded-full">關閉</button>
+      </div>
+      <p class="text-xs text-[#6B645E] mb-4">輸入四位數密碼後，這台裝置會切換到編輯模式。</p>
+      <input id="pin-input" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off"
+        class="mag-input text-center text-2xl tracking-[0.5em] py-3" placeholder="••••"
+        onkeydown="if(event.key==='Enter') submitPin()" />
+      <button onclick="submitPin()" class="mag-btn mag-btn-primary w-full py-3 text-sm mt-4">解鎖編輯</button>
+    </div>
+  </div>
+
   <!-- 8. 備份 / 匯出 Modal -->
   <div id="backup-modal" class="modal-backdrop" onclick="backdropClose(event, 'backup-modal')">
     <div class="modal-sheet anim-fade-up">
@@ -2272,6 +2313,53 @@
       const use = places.length ? places : day.items.map(i => i.title).filter(Boolean);
       return use.map(t => city && !t.includes(city) ? `${t} ${city}` : t);
     }
+    const EDIT_PIN = '0410';
+    function isEditMode() { return localStorage.getItem('kansai-edit-mode') === '1'; }
+    function applyEditMode() {
+      const edit = isEditMode();
+      document.body.classList.toggle('view-mode', !edit);
+      const btn = document.getElementById('mode-btn');
+      if (btn) btn.textContent = edit ? '👁 觀看模式' : '🔒 編輯模式';
+    }
+    function toggleEditMode() {
+      if (isEditMode()) {
+        localStorage.removeItem('kansai-edit-mode');
+        applyEditMode();
+        showToast('已切換到觀看模式');
+      } else {
+        document.getElementById('pin-input').value = '';
+        openModal('pin-modal');
+        setTimeout(() => document.getElementById('pin-input').focus(), 80);
+      }
+    }
+    function submitPin() {
+      const v = document.getElementById('pin-input').value.trim();
+      if (v === EDIT_PIN) {
+        localStorage.setItem('kansai-edit-mode', '1');
+        closeModal('pin-modal');
+        applyEditMode();
+        showToast('編輯模式已解鎖');
+      } else {
+        showToast('密碼不正確');
+        document.getElementById('pin-input').value = '';
+      }
+    }
+    document.addEventListener('click', (e) => {
+      if (isEditMode()) return;
+      const el = e.target.closest('button, input, select, textarea, label');
+      if (!el) return;
+      const oc = el.getAttribute('onclick') || '';
+      const ok = el.id === 'mode-btn' || el.id === 'elder-btn' || el.id === 'sync-status-btn'
+        || el.classList.contains('nav-tab')
+        || /^(selectDay|setWishCity|setWishFilter|setHotelCity|openDayRoute|jumpToWishDay|openPhotoPreview|shareTrip)/.test(oc)
+        || oc.includes('showAllPending')
+        || (el.tagName === 'INPUT' && /search/.test(el.id || ''))
+        || el.closest('#pin-modal');
+      if (!ok) {
+        e.preventDefault(); e.stopPropagation();
+        showToast('觀看模式：點右上角「編輯模式」輸入密碼才能修改');
+      }
+    }, true);
     function openDayRoute() {
       const stops = dayRouteStops(state.data.days[state.dayIdx]);
       if (!stops.length) { showToast('這天還沒有行程'); return; }
@@ -3891,6 +3979,7 @@ function openFlightModal(id) {
           document.getElementById('elder-btn').classList.add('mag-btn-primary');
         }
       } catch {}
+      applyEditMode();
       switchTab('home');
       autoUpdateRate();
       if ('serviceWorker' in navigator) {
