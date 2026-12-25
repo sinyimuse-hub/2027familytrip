@@ -3770,7 +3770,7 @@ function openFlightModal(id) {
       const { balances, settlements, includedCount } = computeSplitSummary();
       document.getElementById('split-balances').innerHTML = balances.map(b => {
         const netCls = b.net > 0 ? 'text-[#5B7F6A]' : b.net < 0 ? 'text-[#C96A4B]' : 'text-[#6B645E]';
-        const netLabel = b.net > 0 ? `應收 ¥${fmt(b.net)}` : b.net < 0 ? `應付 ¥${fmt(-b.net)}` : '已結清';
+        const netLabel = b.net > 0 ? `應收 NT$${fmt(toTWD(b.net))}` : b.net < 0 ? `應付 NT$${fmt(toTWD(-b.net))}` : '已結清';
         return `
           <div class="border border-[#EAE5DC] rounded-xl bg-[#FAF8F4] p-3">
             <div class="flex items-center justify-between mb-1">
@@ -3791,7 +3791,7 @@ function openFlightModal(id) {
         settleEl.innerHTML = settlements.map(s => `
           <div class="flex items-center justify-between bg-white border border-[#EAE5DC] rounded-xl px-3 py-2">
             <span><strong class="text-[#C96A4B]">${esc(s.from)}</strong> → 給 <strong class="text-[#5B7F6A]">${esc(s.to)}</strong></span>
-            <span class="font-zen font-bold">¥${fmt(s.amt)} <span class="text-[11px] font-normal text-[#6B645E]">(NT$${fmt(toTWD(s.amt))})</span></span>
+            <span class="font-zen font-bold">NT$${fmt(toTWD(s.amt))} <span class="text-[11px] font-normal text-[#6B645E]">(¥${fmt(s.amt)})</span></span>
           </div>
         `).join('');
       }
