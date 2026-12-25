@@ -708,10 +708,10 @@
             <p id="home-subtitle" onclick="openTripSettingsModal()" class="text-xs sm:text-sm text-[#6B645E] mt-1 cursor-pointer">京都・大阪・神戶</p>
           </div>
           <!-- 倒數計時 -->
-          <button onclick="openTripSettingsModal()" class="text-left sm:text-right shrink-0 cursor-pointer bg-[#FCF1ED] border border-[#F2D2C7] rounded-2xl px-4 py-2.5">
+          <div onclick="openTripSettingsModal()" class="text-left sm:text-right shrink-0 cursor-pointer bg-[#FCF1ED] border border-[#F2D2C7] rounded-2xl px-4 py-2.5">
             <div class="text-[11px] text-[#C96A4B] font-medium">距離出發還有</div>
             <div id="countdown-display" class="font-zen text-2xl font-bold text-[#C96A4B] leading-tight mt-0.5">-- 天</div>
-          </button>
+          </div>
         </div>
 
         <!-- 封面區域（彩色幾何 SVG 動態插圖 / 自訂照片） -->
@@ -2350,7 +2350,7 @@
     }
     document.addEventListener('click', (e) => {
       if (isEditMode()) return;
-      const el = e.target.closest('button, input, select, textarea, label');
+      const el = e.target.closest('button, input, select, textarea, label, [onclick]');
       if (!el) return;
       const oc = el.getAttribute('onclick') || '';
       const ok = el.id === 'mode-btn' || el.id === 'elder-btn' || el.id === 'sync-status-btn'
@@ -2361,7 +2361,7 @@
         || el.closest('#pin-modal');
       if (!ok) {
         e.preventDefault(); e.stopPropagation();
-        showToast('觀看模式：點右上角「編輯模式」輸入密碼才能修改');
+        showToast('觀看模式：點右下角「編輯模式」輸入密碼才能修改');
       }
     }, true);
     function openDayRoute() {
