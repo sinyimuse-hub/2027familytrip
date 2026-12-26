@@ -701,7 +701,7 @@
         <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 pb-4 border-b border-[#EAE5DC]">
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-2 mb-2">
-              <span id="home-date-badge" class="mag-badge badge-matcha font-zen">2027/03/16 – 03/21・關西小旅行</span>
+              <span id="home-date-badge" class="mag-badge badge-matcha font-zen">2027/03/13 – 03/21・關西小旅行</span>
               <button onclick="openTripSettingsModal()" class="text-[11px] text-[#6B645E] hover:text-[#5B7F6A] underline cursor-pointer">編輯標題與日期</button>
             </div>
             <h1 id="home-title" onclick="openTripSettingsModal()" class="font-zen text-2xl sm:text-3xl font-bold leading-snug cursor-pointer text-[#3A3633] hover:text-[#5B7F6A] transition">2027 關西小旅行</h1>
@@ -711,7 +711,7 @@
           <div onclick="openTripSettingsModal()" class="shrink-0 cursor-pointer rounded-2xl px-5 py-3 flex items-center justify-between gap-4" style="background: linear-gradient(120deg,#FDECE4,#FBE3E8); border:1px solid #F2D2C7;">
             <div class="text-left">
               <div class="text-xs text-[#C96A4B] font-bold tracking-wide">🌸 距離出發還有</div>
-              <div class="text-[11px] text-[#A98A7D] mt-0.5">2027/03/16 出發・京都大阪神戶</div>
+              <div class="text-[11px] text-[#A98A7D] mt-0.5">2027/03/13 出發・京都大阪神戶</div>
             </div>
             <div id="countdown-display" class="font-zen text-3xl font-bold text-[#C96A4B] leading-none whitespace-nowrap">-- 天</div>
           </div>
@@ -2017,8 +2017,8 @@
         trip: {
           title: '2027 關西小旅行',
           subtitle: '京都・大阪・神戶',
-          dateRange: '2027/03/16 – 03/21・關西小旅行',
-          startDate: '2027-03-16',
+          dateRange: '2027/03/13 – 03/21・關西小旅行',
+          startDate: '2027-03-13',
           rate: 0.215,
           coverPhoto: ''
         },
@@ -2028,86 +2028,674 @@
           { id: 'fl-in', label: '回程', route: 'UKB 13:30 → RMQ 16:00', note: '神戶機場直飛返台・建議提早 2 小時報到', status: 'confirmed' }
         ],
         hotels: [
-          { id: 'ht-1', dates: '3/16 – 3/18', name: '京都／難波飯店（待訂）', address: '京都或大阪難波周邊', order: '待訂', status: 'pending' },
-          { id: 'ht-2', dates: '3/18 – 3/21', name: '神戶三宮飯店（3 晚）', address: '三宮站周邊（確認可早寄放行李）', order: '待訂', status: 'pending' }
-        ],
+          {
+                    "id": "ht-1",
+                    "dates": "3/13 – 3/19",
+                    "name": "大阪難波飯店（6 晚・待訂）",
+                    "address": "大阪難波站周邊",
+                    "order": "待訂",
+                    "status": "pending"
+          },
+          {
+                    "id": "ht-2",
+                    "dates": "3/19 – 3/21",
+                    "name": "神戶三宮飯店（2 晚・待訂）",
+                    "address": "三宮站周邊（步行 5 分鐘內）",
+                    "order": "待訂",
+                    "status": "pending"
+          }
+],
         hotelCandidates: JSON.parse(JSON.stringify(DEFAULT_HOTEL_CANDIDATES)),
         days: [
           {
-            label: '3/16 京都',
-            subtitle: 'Day 1・京都（預留待訂）',
-            weather: { icon: 'breeze', temp: '6°C – 14°C', desc: '早春微涼・待確認', outfit: '建議攜帶薄大衣或防風外套與好走的鞋子。' },
-            items: [
-              { id: 'ky-1', time: '全天', title: '京都行程待排定', cat: '景點', transport: '地鐵', cost: 0, must: false, pending: true, done: false, note: '可直接點擊編輯，填入清水寺、伏見稻荷、嵐山或咖啡廳清單。', links: '', shopping: '', photo: '' }
-            ]
+                    "label": "3/13 六",
+                    "subtitle": "Day 1・抵達神戶→大阪難波",
+                    "weather": {
+                              "icon": "sun",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "洋蔥式穿搭＋好走的運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n1-1",
+                                        "time": "12:30",
+                                        "title": "抵達神戶機場",
+                                        "cat": "交通",
+                                        "transport": "飛機",
+                                        "cost": 0,
+                                        "must": true,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "入境＋領行李約 45～60 分鐘。"
+                              },
+                              {
+                                        "id": "n1-2",
+                                        "time": "13:30",
+                                        "title": "神戶機場 → 大阪難波",
+                                        "cat": "交通",
+                                        "transport": "Port Liner＋阪神",
+                                        "cost": 760,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "Port Liner 至三宮轉阪神快速急行直達大阪難波，約 65 分鐘、轉乘 1 次。"
+                              },
+                              {
+                                        "id": "n1-3",
+                                        "time": "15:00",
+                                        "title": "難波飯店入住休息",
+                                        "cat": "住宿",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "難波住 6 晚（3/13–18），飯店待訂。"
+                              },
+                              {
+                                        "id": "n1-4",
+                                        "time": "16:30",
+                                        "title": "道頓堀・戎橋・心齋橋筋散步",
+                                        "cat": "景點",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n1-5",
+                                        "time": "17:30",
+                                        "title": "晚餐（提早吃避開週六人潮）",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n1-6",
+                                        "time": "20:30",
+                                        "title": "買補給品後回飯店休息",
+                                        "cat": "購物",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
           },
           {
-            label: '3/17 大阪',
-            subtitle: 'Day 2・大阪難波（預留待訂）',
-            weather: { icon: 'sun', temp: '7°C – 15°C', desc: '晴時多雲・待確認', outfit: '市區逛街為主，輕鬆洋蔥式穿搭。' },
-            items: [
-              { id: 'os-1', time: '全天', title: '大阪行程待排定（夜宿難波）', cat: '景點', transport: '地鐵', cost: 0, must: false, pending: true, done: false, note: '隔天 3/18 早上從難波退房搭阪神快速急行直達神戶三宮。', links: '', shopping: '', photo: '' }
-            ]
+                    "label": "3/14 日",
+                    "subtitle": "Day 2・大阪購物美食",
+                    "weather": {
+                              "icon": "sun",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "洋蔥式穿搭＋好走的運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n2-1",
+                                        "time": "09:30",
+                                        "title": "心齋橋筋購物",
+                                        "cat": "購物",
+                                        "transport": "地鐵",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n2-2",
+                                        "time": "12:00",
+                                        "title": "午餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n2-3",
+                                        "time": "14:00",
+                                        "title": "難波・千日前周邊逛街",
+                                        "cat": "購物",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n2-4",
+                                        "time": "18:00",
+                                        "title": "晚餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
           },
           {
-            label: '3/18 四',
-            subtitle: 'Day 3・神戶須磨海洋世界＋Outlet',
-            weather: { icon: 'sun', temp: '7°C – 15°C', desc: '晴時多雲・降雨機率 20%', outfit: '海邊早晚偏涼，建議洋蔥式穿搭＋好走的運動鞋與防風外套。' },
-            items: [
-              { id: 'd1-1', time: '07:15', title: '早餐', cat: '美食', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '難波飯店附近便利商店或輕食解決。' },
-              { id: 'd1-2', time: '08:00', title: '難波退房前往神戶三宮', cat: '交通', transport: '阪神', cost: 420, must: false, pending: false, done: false, note: '阪神なんば線「快速急行」直達約 41 分／¥420。' },
-              { id: 'd1-3', time: '08:45', title: '三宮飯店寄放行李', cat: '住宿', transport: '步行', cost: 0, must: false, pending: true, done: false, note: '訂房前確認有人工櫃台或支援早寄放行李。' },
-              { id: 'd1-4', time: '09:15', title: 'JR 三ノ宮 → 須磨海浜公園站', cat: '交通', transport: 'JR', cost: 200, must: false, pending: false, done: false, note: 'JR 神戶線普通車約 13 分／¥200（該站只停普通車）。' },
-              { id: 'd1-5', time: '09:45', title: '神戶須磨海洋世界', cat: '景點', transport: '步行', cost: 2900, must: true, pending: true, done: false, note: '虎鯨秀 11:45/14:00/16:30；海豚秀 11:00/13:00/15:30。午餐方案A：ワーフ（海豚館1F美食廣場）；方案B：ブルーオーシャン（80分鐘看虎鯨自助餐，需提早1個月預約）。' },
-              { id: 'd1-6', time: '13:30', title: '移動至瑪林匹亞神戶 Outlet', cat: '交通', transport: 'JR', cost: 200, must: false, pending: false, done: false, note: 'JR 垂水站／¥200，西口步行約 9～10 分鐘。' },
-              { id: 'd1-7', time: '14:00', title: 'Outlet 逛街看明石大橋夕陽', cat: '購物', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '三井 Outlet Park 瑪林匹亞神戶（10:00～20:00）。' },
-              { id: 'd1-8', time: '19:30', title: '晚餐（Outlet 餐飲區）', cat: '美食', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '1F 餐廳／2F 美食廣場多營業至 21:00。' },
-              { id: 'd1-9', time: '20:45', title: '返回三宮飯店入住', cat: '交通', transport: 'JR', cost: 320, must: false, pending: false, done: false, note: 'JR 垂水 → 三ノ宮約 18～25 分／¥320。' }
-            ]
+                    "label": "3/15 一",
+                    "subtitle": "Day 3・京都市區",
+                    "weather": {
+                              "icon": "sun",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "洋蔥式穿搭＋好走的運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n3-1",
+                                        "time": "09:00",
+                                        "title": "難波 → 京都",
+                                        "cat": "交通",
+                                        "transport": "地鐵＋JR",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "難波至京都約 1 小時出頭，晚出發避開尖峰。"
+                              },
+                              {
+                                        "id": "n3-2",
+                                        "time": "10:30",
+                                        "title": "錦市場吃吃逛逛",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n3-3",
+                                        "time": "13:30",
+                                        "title": "河原町購物",
+                                        "cat": "購物",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n3-4",
+                                        "time": "16:00",
+                                        "title": "祇園・花見小路散步",
+                                        "cat": "景點",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n3-5",
+                                        "time": "17:30",
+                                        "title": "先斗町晚餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n3-6",
+                                        "time": "19:30",
+                                        "title": "返回難波",
+                                        "cat": "交通",
+                                        "transport": "JR＋地鐵",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
           },
           {
-            label: '3/19 五',
-            subtitle: 'Day 4・明石大橋・姬路城・神戶港',
-            weather: { icon: 'breeze', temp: '6°C – 14°C', desc: '微風舒爽・降雨機率 10%', outfit: '塔頂風大且禁穿高跟鞋/涼鞋！必備運動鞋與防風外套。' },
-            items: [
-              { id: 'd2-1', time: '07:15', title: '早餐', cat: '美食', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '飯店早餐或三宮站北側 7:00 營業的 Wald。' },
-              { id: 'd2-2', time: '08:15', title: '三宮 → JR 舞子站', cat: '交通', transport: 'JR', cost: 320, must: false, pending: false, done: false, note: 'JR 約 20～25 分／¥320，須於 09:00 前至橋の科学館報到。' },
-              { id: 'd2-3', time: '09:00', title: '明石海峽大橋塔頂體驗', cat: '景點', transport: '步行', cost: 5500, must: true, pending: true, done: false, note: '成人 ¥5,500，含橋の科学館與舞子海上散步道。' },
-              { id: 'd2-4', time: '12:00', title: '移動至 JR 姬路站', cat: '交通', transport: 'JR', cost: 660, must: false, pending: false, done: false, note: 'JR 舞子 → 姬路約 36 分／¥660。' },
-              { id: 'd2-5', time: '12:45', title: '午餐（JR 姬路站周邊）', cat: '美食', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '推薦駅そば或やま義穴子飯（皆備現金）。' },
-              { id: 'd2-6', time: '13:30', title: '姬路城參觀', cat: '景點', transport: '步行', cost: 2500, must: true, pending: false, done: false, note: '成人 ¥2,500（最後入城 16:00），可順遊好古園。' },
-              { id: 'd2-7', time: '16:25', title: '返回神戶港區（JR 姬路 → 神戶）', cat: '交通', transport: 'JR', cost: 960, must: false, pending: false, done: false, note: '新快速直達約 36～38 分／¥960。' },
-              { id: 'd2-8', time: '17:15', title: '神戶港／神戶港塔／MOSAIC 廣場與晚餐', cat: '景點', transport: '步行', cost: 1200, must: true, pending: true, done: false, note: '港塔含屋上甲板 ¥1,200（強制日時指定票）。' },
-              { id: 'd2-9', time: '21:00', title: '返回三宮飯店休息', cat: '交通', transport: '地鐵', cost: 0, must: false, pending: false, done: false, note: '搭車或散步回三宮飯店。' }
-            ]
+                    "label": "3/16 二",
+                    "subtitle": "Day 4・嵐山小火車＋保津川遊船",
+                    "weather": {
+                              "icon": "breeze",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "保津川船上風大偏涼，必備防風外套與帽子；上船前先上廁所。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n4-1",
+                                        "time": "08:10",
+                                        "title": "難波出發 → 嵯峨嵐山",
+                                        "cat": "交通",
+                                        "transport": "地鐵＋JR",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "約 1.5 小時，09:40 左右抵達嵯峨嵐山站。"
+                              },
+                              {
+                                        "id": "n4-2",
+                                        "time": "10:02",
+                                        "title": "嵯峨野小火車（待訂票）",
+                                        "cat": "景點",
+                                        "transport": "小火車",
+                                        "cost": 1500,
+                                        "must": true,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "規劃班次 10:02 嵯峨站出發；2027/02/13 23:00 台灣時間開賣。"
+                              },
+                              {
+                                        "id": "n4-3",
+                                        "time": "10:35",
+                                        "title": "龜岡巴士 → 保津川乘船場",
+                                        "cat": "交通",
+                                        "transport": "巴士",
+                                        "cost": 500,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "トロッコ龜岡站搭巴士約 10 分鐘。"
+                              },
+                              {
+                                        "id": "n4-4",
+                                        "time": "11:00",
+                                        "title": "保津川遊船（待訂票）",
+                                        "cat": "景點",
+                                        "transport": "遊船",
+                                        "cost": 6000,
+                                        "must": true,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "規劃 11:00 班次，航程約 60～110 分鐘，視水位而定；當天早上確認是否停駛。"
+                              },
+                              {
+                                        "id": "n4-5",
+                                        "time": "13:00",
+                                        "title": "嵐山午餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n4-6",
+                                        "time": "14:30",
+                                        "title": "竹林小徑・渡月橋・商店街",
+                                        "cat": "景點",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n4-7",
+                                        "time": "16:30",
+                                        "title": "嵐電嵐山站足湯休息",
+                                        "cat": "景點",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n4-8",
+                                        "time": "17:30",
+                                        "title": "返回難波吃晚餐",
+                                        "cat": "交通",
+                                        "transport": "JR＋地鐵",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
           },
           {
-            label: '3/20 六',
-            subtitle: 'Day 5・三連休首日・神戶',
-            weather: { icon: 'cloud', temp: '8°C – 16°C', desc: '多雲偶見陽光・降雨機率 30%', outfit: '香草園半山腰稍涼，建議薄針織衫＋外套並帶折疊傘。' },
-            items: [
-              { id: 'd3-1', time: '07:45', title: '早餐', cat: '美食', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '飯店早餐或早開咖啡廳。' },
-              { id: 'd3-2', time: '09:00', title: '生田神社參拜', cat: '景點', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '免費參拜，御守與御朱印 9:00～16:30。' },
-              { id: 'd3-3', time: '09:45', title: '移動至神戶動物王國', cat: '交通', transport: 'Port Liner', cost: 290, must: false, pending: false, done: false, note: 'Port Liner 至計算科學中心站約 14 分／¥290。' },
-              { id: 'd3-4', time: '10:15', title: '神戶動物王國', cat: '景點', transport: '步行', cost: 2400, must: true, pending: false, done: false, note: '成人 ¥2,400，三連休建議準時入場。' },
-              { id: 'd3-5', time: '13:00', title: '返回三宮用午餐', cat: '交通', transport: 'Port Liner', cost: 290, must: false, pending: false, done: false, note: 'Port Liner 約 14 分／¥290。' },
-              { id: 'd3-6', time: '14:15', title: '神戶布引香草園含午茶', cat: '景點', transport: '纜車', cost: 2500, must: true, pending: false, done: false, note: '纜車來回成人 ¥2,500，花園最終入場 17:00。' },
-              { id: 'd3-7', time: '17:15', title: '舊居留地散步', cat: '景點', transport: '地鐵', cost: 0, must: false, pending: false, done: false, note: '傍晚點燈後氣氛極佳。' },
-              { id: 'd3-8', time: '18:45', title: '晚餐（神戶牛鐵板燒/燒肉）', cat: '美食', transport: '步行', cost: 0, must: false, pending: true, done: false, note: '三連休週六晚上務必提前訂位！' }
-            ]
+                    "label": "3/17 三",
+                    "subtitle": "Day 5・大阪休息日",
+                    "weather": {
+                              "icon": "sun",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "洋蔥式穿搭＋好走的運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n5-1",
+                                        "time": "全天",
+                                        "title": "睡晚一點・難波周邊自由活動",
+                                        "cat": "其他",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "購物、藥妝補貨、整理行李，保留體力給隔天天橋立。"
+                              }
+                    ]
           },
           {
-            label: '3/21 日',
-            subtitle: 'Day 6・春分之日返程',
-            weather: { icon: 'sun', temp: '8°C – 15°C', desc: '晴朗好天氣・降雨機率 10%', outfit: '返程日輕鬆穿，預留行李空間給伴手禮與免稅品。' },
-            items: [
-              { id: 'd4-1', time: '08:00', title: '悠閒早餐（にしむら珈琲店 三宮店）', cat: '美食', transport: '步行', cost: 1150, must: false, pending: false, done: false, note: '老字號咖啡廳，悠閒享用最後一頓關西早餐。' },
-              { id: 'd4-2', time: '09:30', title: '整理行李退房', cat: '住宿', transport: '步行', cost: 0, must: false, pending: false, done: false, note: '確認護照、行動電源（隨身）與退稅單據。' },
-              { id: 'd4-3', time: '10:45', title: '前往神戶機場 UKB', cat: '交通', transport: 'Port Liner', cost: 340, must: false, pending: false, done: false, note: 'Port Liner 直達約 18 分／¥340。' },
-              { id: 'd4-4', time: '13:30', title: '搭機返台（UKB 13:30 → RMQ 16:00）', cat: '交通', transport: '飛機', cost: 0, must: false, pending: false, done: false, note: '平安返家，結束美好的關西小旅行！' }
-            ]
+                    "label": "3/18 四",
+                    "subtitle": "Day 6・天橋立＋伊根一日遊",
+                    "weather": {
+                              "icon": "breeze",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "日本海側三月偏冷風大，保暖外套必備。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n6-1",
+                                        "time": "待定",
+                                        "title": "集合出發（KKday/Klook 一日遊，待訂）",
+                                        "cat": "交通",
+                                        "transport": "巴士",
+                                        "cost": 0,
+                                        "must": true,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "產品與集合時間待訂，預計難波周邊集合。"
+                              },
+                              {
+                                        "id": "n6-2",
+                                        "time": "上午",
+                                        "title": "天橋立",
+                                        "cat": "景點",
+                                        "transport": "巴士",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n6-3",
+                                        "time": "下午",
+                                        "title": "伊根舟屋",
+                                        "cat": "景點",
+                                        "transport": "巴士",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n6-4",
+                                        "time": "19:00",
+                                        "title": "返回大阪難波（約）",
+                                        "cat": "交通",
+                                        "transport": "巴士",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
+          },
+          {
+                    "label": "3/19 五",
+                    "subtitle": "Day 7・移動神戶・香草園・神戶港夜景",
+                    "weather": {
+                              "icon": "sun",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "洋蔥式穿搭＋好走的運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n7-1",
+                                        "time": "10:00",
+                                        "title": "難波退房 → 神戶三宮",
+                                        "cat": "交通",
+                                        "transport": "阪神",
+                                        "cost": 420,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "阪神快速急行直達約 41 分鐘，自己帶行李。"
+                              },
+                              {
+                                        "id": "n7-2",
+                                        "time": "11:00",
+                                        "title": "三宮飯店寄放行李",
+                                        "cat": "住宿",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "神戶三宮住 2 晚（3/19–20），飯店待訂；先寄放行李，下午再 check-in。"
+                              },
+                              {
+                                        "id": "n7-3",
+                                        "time": "12:00",
+                                        "title": "三宮・南京町午餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n7-4",
+                                        "time": "14:00",
+                                        "title": "神戶布引香草園",
+                                        "cat": "景點",
+                                        "transport": "纜車",
+                                        "cost": 2500,
+                                        "must": true,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "新神戶站搭纜車上山；長輩以山頂展望區、溫室、足湯為主，纜車來回。"
+                              },
+                              {
+                                        "id": "n7-5",
+                                        "time": "17:30",
+                                        "title": "回飯店 check-in",
+                                        "cat": "住宿",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n7-6",
+                                        "time": "18:30",
+                                        "title": "神戶港・神戶塔・美利堅公園夜景",
+                                        "cat": "景點",
+                                        "transport": "步行",
+                                        "cost": 1200,
+                                        "must": true,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "神戶塔展望層需日時指定票，待訂。"
+                              },
+                              {
+                                        "id": "n7-7",
+                                        "time": "19:30",
+                                        "title": "晚餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
+          },
+          {
+                    "label": "3/20 六",
+                    "subtitle": "Day 8・明石大橋上午場＋Outlet",
+                    "weather": {
+                              "icon": "breeze",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "塔頂風大，必備運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n8-1",
+                                        "time": "07:45",
+                                        "title": "三宮出發 → JR 舞子站",
+                                        "cat": "交通",
+                                        "transport": "JR",
+                                        "cost": 320,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "JR 快速約 25～30 分鐘，步行 5 分鐘至橋の科学館。"
+                              },
+                              {
+                                        "id": "n8-2",
+                                        "time": "09:00",
+                                        "title": "明石海峽大橋塔頂體驗・上午場（待訂票）",
+                                        "cat": "景點",
+                                        "transport": "步行",
+                                        "cost": 6600,
+                                        "must": true,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "受理 09:00–09:10、11:50 結束；每場 48 名先到先得，週六成人約 ¥6,600，禁高跟鞋涼鞋。"
+                              },
+                              {
+                                        "id": "n8-3",
+                                        "time": "12:20",
+                                        "title": "瑪林匹亞神戶 Outlet 午餐＋購物",
+                                        "cat": "購物",
+                                        "transport": "JR＋步行",
+                                        "cost": 0,
+                                        "must": true,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": "舞子搭一站到垂水，步行約 10 分鐘；商店營業至 20:00，逛一整個下午。"
+                              },
+                              {
+                                        "id": "n8-4",
+                                        "time": "19:30",
+                                        "title": "晚餐（Outlet 餐飲區）",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n8-5",
+                                        "time": "20:45",
+                                        "title": "返回三宮飯店打包",
+                                        "cat": "交通",
+                                        "transport": "JR",
+                                        "cost": 320,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              }
+                    ]
+          },
+          {
+                    "label": "3/21 日",
+                    "subtitle": "Day 9・神戶機場回國",
+                    "weather": {
+                              "icon": "sun",
+                              "temp": "7°C – 15°C",
+                              "desc": "早春微涼・待確認",
+                              "outfit": "洋蔥式穿搭＋好走的運動鞋與防風外套。"
+                    },
+                    "items": [
+                              {
+                                        "id": "n9-1",
+                                        "time": "08:00",
+                                        "title": "悠閒早餐",
+                                        "cat": "美食",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n9-2",
+                                        "time": "09:30",
+                                        "title": "整理行李退房",
+                                        "cat": "住宿",
+                                        "transport": "步行",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": false,
+                                        "done": false,
+                                        "note": ""
+                              },
+                              {
+                                        "id": "n9-3",
+                                        "time": "待定",
+                                        "title": "前往神戶機場",
+                                        "cat": "交通",
+                                        "transport": "Port Liner",
+                                        "cost": 340,
+                                        "must": false,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "回程航班時間待確認，依航班提早 2 小時報到。"
+                              },
+                              {
+                                        "id": "n9-4",
+                                        "time": "待定",
+                                        "title": "搭機返台",
+                                        "cat": "交通",
+                                        "transport": "飛機",
+                                        "cost": 0,
+                                        "must": false,
+                                        "pending": true,
+                                        "done": false,
+                                        "note": "航班資訊待填。"
+                              }
+                    ]
           }
-        ],
+],
         wishlist: [
           { id: 'w1', cat: '美食', area: '須磨海洋世界', name: 'ブルーオーシャン オルカスタディアム', hours: '11:00～17:00', price: '¥4,000～¥6,000', note: '80分鐘制虎鯨自助餐，景觀席需提前1個月預約。', status: 'pending' },
           { id: 'w2', cat: '美食', area: '須磨海洋世界', name: 'ワーフ（Wharf）', hours: '11:00～17:00', price: '平價美食廣場', note: '海豚館 1F 美食廣場，免預約出餐快。', status: 'normal' },
@@ -2123,13 +2711,60 @@
           { id: 'w12', cat: '美食', area: '三宮', name: 'ステーキランド', hours: '11:00～21:30', price: '依套餐', note: '無法預約，三連休建議改訂可預約餐廳。', status: 'pending' }
         ],
         prep: [
-          { id: 'pr1', text: '明石海峽大橋塔頂體驗搶訂（須滿12歲、禁高跟鞋涼鞋）', done: false },
-          { id: 'pr2', text: '須磨海洋世界門票（2027/2 開放預訂，手機 QR 碼進場）', done: false },
-          { id: 'pr3', text: 'ブルーオーシャン虎鯨景觀席搶訂（預計提前 1 個月 00:00 日本時間）', done: false },
-          { id: 'pr4', text: '神戶港塔日時指定票（強制指定票，確認 3/19 時段後預訂）', done: false },
-          { id: 'pr5', text: '注意 2027/3/20～3/22 春分三連休人潮，3/20 晚間三宮餐廳提前訂位', done: false },
-          { id: 'pr6', text: '姬路城成人票價調漲為 ¥2,500（先確認好古園聯票）', done: false }
-        ],
+          {
+                    "done": false,
+                    "id": "pr-7fceb14b",
+                    "text": "網卡:eSim(之前$342/人，7天)",
+                    "dueDate": "2027-03-01"
+          },
+          {
+                    "dueDate": "2027-03-01",
+                    "text": "還沒保→旅平險&不便險(之前$560/人)",
+                    "done": false,
+                    "id": "pr-2787ce49"
+          },
+          {
+                    "text": "明石海峽大橋塔頂體驗搶訂（3/20 上午場 09:00 受理、每場 48 名、須滿12歲、禁高跟鞋涼鞋）",
+                    "id": "pr1",
+                    "done": false,
+                    "linkedItemId": "n8-2"
+          },
+          {
+                    "done": false,
+                    "id": "pr4",
+                    "text": "神戶港塔日時指定票（3/19 晚上時段，強制指定票）",
+                    "linkedItemId": "n7-6"
+          },
+          {
+                    "text": "注意 2027/3/20～3/22 春分三連休人潮，3/20 晚間三宮餐廳提前訂位",
+                    "id": "pr5",
+                    "done": false
+          },
+          {
+                    "id": "pr-sagano",
+                    "text": "嵯峨野小火車搶票（3/16 10:02 班次，2027/02/13 23:00 台灣時間開賣）",
+                    "done": false,
+                    "dueDate": "2027-02-13",
+                    "linkedItemId": "n4-2"
+          },
+          {
+                    "id": "pr-hozu",
+                    "text": "保津川遊船訂票（3/16 11:00 班次，小火車訂到後再訂）",
+                    "done": false,
+                    "linkedItemId": "n4-4"
+          },
+          {
+                    "id": "pr-amano",
+                    "text": "天橋立＋伊根一日遊訂購（KKday/Klook，3/18 出發）",
+                    "done": false,
+                    "linkedItemId": "n6-1"
+          },
+          {
+                    "id": "pr-hotels",
+                    "text": "訂房：大阪難波 6 晚（3/13–18）＋神戶三宮 2 晚（3/19–20）",
+                    "done": false
+          }
+],
         packing: [
           { id: 'pk1', cat: '證件錢包', text: '護照（效期滿 6 個月）', done: false },
           { id: 'pk2', cat: '證件錢包', text: 'Visit Japan Web 入境 QR Code', done: false },
