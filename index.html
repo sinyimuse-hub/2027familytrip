@@ -118,6 +118,7 @@
     body.view-mode label[for="cover-upload"],
     body.view-mode .drag-handle { display: none !important; }
     body.view-mode .edit-only { display: none !important; }
+    body:not(.view-mode) .view-only { display: none !important; }
     .drag-handle { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
     .drag-handle:active { cursor: grabbing; }
     body.view-mode input[type="checkbox"] { pointer-events: none; opacity: .75; }
@@ -202,7 +203,7 @@
     }
     .ticket-field-label {
       font-size: 10px; letter-spacing: 0.12em; font-weight: 700;
-      color: #A79B8E; text-transform: uppercase;
+      color: #7A7268; text-transform: uppercase;
     }
     .ticket-field-value {
       font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
@@ -326,6 +327,8 @@
     /* 輸入框 */
     .mag-input {
       width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
       border: 1px solid var(--border-soft);
       border-radius: 12px;
       padding: 10px 12px;
@@ -608,7 +611,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 60;
+      z-index: 70;
       background-color: rgba(58, 54, 51, 0.36);
       backdrop-filter: blur(4px);
       display: none;
@@ -634,13 +637,26 @@
     @media (min-width: 640px) {
       .modal-sheet { border-radius: 20px; }
     }
+    .modal-box {
+      width: min(92vw, 380px);
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-soft);
+      border-radius: 20px;
+      padding: 22px;
+      margin: 16px;
+      box-shadow: 0 20px 50px rgba(58, 54, 51, 0.16);
+    }
+    .modal-sheet > div:first-child, .modal-sheet > form > div:first-child { }
+    .modal-sheet form button[type="submit"] { position: sticky; bottom: 0; z-index: 2; box-shadow: 0 -6px 16px rgba(255,255,255,.9); }
+    body.view-mode [onclick] { cursor: default !important; }
+    .mag-badge { max-width: 100%; overflow-wrap: anywhere; }
 
     /* Toast */
     .mag-toast {
       position: fixed;
-      top: 72px;
+      bottom: calc(84px + env(safe-area-inset-bottom));
       left: 50%;
-      transform: translateX(-50%) translateY(-10px);
+      transform: translateX(-50%) translateY(10px);
       z-index: 80;
       background-color: var(--ink);
       color: #FFFFFF;
@@ -654,7 +670,7 @@
       transition: opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
       max-width: 92vw; text-align: center; line-height: 1.5;
     }
-    .mag-toast.show {
+    .mag-toast.show { pointer-events: auto;
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
@@ -1094,7 +1110,7 @@
       <div class="mag-card p-5 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="font-zen text-base font-bold text-[#3A3633]">願望清單＆餐廳候補</h2>
-          <p class="text-xs text-[#6B645E] mt-0.5">點擊卡片上的「＋排入行程」即可直接同步到每日行程備註或新增為獨立項目。</p>
+          <p class="edit-only text-xs text-[#6B645E] mt-0.5">點擊卡片上的「＋排入行程」即可直接同步到每日行程備註或新增為獨立項目。</p>
         </div>
         <button onclick="openWishModal()" class="mag-btn mag-btn-primary text-xs px-4 py-2 rounded-full">＋新增願望</button>
       </div>
@@ -1143,7 +1159,7 @@
         <div class="progress-track">
           <div id="prep-progress-bar" class="progress-fill" style="width:0%"></div>
         </div>
-        <form onsubmit="handleAddPrep(event)" class="flex gap-2">
+        <form onsubmit="handleAddPrep(event)" class="edit-only flex gap-2">
           <input id="prep-input" class="mag-input" placeholder="新增行前待辦或票券提醒..." />
           <button type="submit" class="mag-btn mag-btn-primary text-xs px-4 shrink-0">新增</button>
         </form>
@@ -1162,7 +1178,7 @@
         <div class="progress-track">
           <div id="pack-progress-bar" class="progress-fill" style="width:0%"></div>
         </div>
-        <form onsubmit="handleAddPack(event)" class="flex flex-col sm:flex-row gap-2">
+        <form onsubmit="handleAddPack(event)" class="edit-only flex flex-col sm:flex-row gap-2">
           <select id="pack-cat" class="mag-input sm:w-32 shrink-0">
             <option value="證件錢包">證件錢包</option>
             <option value="衣物穿搭">衣物穿搭</option>
@@ -1190,11 +1206,12 @@
           </div>
           <div class="flex flex-col items-end gap-2">
             <span id="budget-daily-avg" class="mag-badge badge-matcha font-zen">日均 ¥0</span>
-            <label class="text-xs text-[#6B645E] flex items-center gap-1.5">
+            <label class="edit-only text-xs text-[#6B645E] flex items-center gap-1.5">
               <span>匯率 1 JPY =</span>
-              <input id="rate-inline-input" type="number" step="0.001" min="0.01" onchange="updateRateInline(this.value)" class="mag-input !w-20 !py-1 !px-2 text-xs text-right font-zen" />
+              <input id="rate-inline-input" type="number" inputmode="decimal" step="0.001" min="0.01" onchange="updateRateInline(this.value)" class="mag-input !w-20 !py-1 !px-2 text-xs text-right font-zen" />
               <span>TWD</span>
             </label>
+            <span id="rate-view-text" class="view-only text-xs text-[#6B645E]"></span>
           </div>
         </div>
       </div>
@@ -1212,7 +1229,7 @@
         <div>
           <div class="text-xs text-[#6B645E] mb-1.5">旅伴成員</div>
           <div id="split-members-chips" class="flex flex-wrap items-center gap-1.5 mb-2"></div>
-          <form onsubmit="addSplitMember(event)" class="flex gap-2">
+          <form onsubmit="addSplitMember(event)" class="edit-only flex gap-2">
             <input id="split-member-input" class="mag-input !py-2 text-xs" placeholder="新增旅伴名字（例：哥哥）" />
             <button type="submit" class="mag-btn text-xs px-3.5 shrink-0">＋新增</button>
           </form>
@@ -1254,28 +1271,32 @@
       </div>
       <form onsubmit="saveItem(event)" class="space-y-3">
         <input type="hidden" id="item-id" />
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
-            <label class="text-xs text-[#6B645E] block mb-1">時段（用選的，不用打字）</label>
-            <div class="flex items-center gap-1">
-              <input id="item-time-start" type="time" class="mag-input !px-2" value="10:00" />
-              <span class="text-[#6B645E] text-xs shrink-0">～</span>
-              <input id="item-time-end" type="time" class="mag-input !px-2" />
-            </div>
-            <select id="item-time-mode" class="mag-input mt-1.5" onchange="syncItemTimeMode()">
-              <option value="clock">準確時間（上面選，結束可留空）</option>
-              <option value="全天">全天</option>
-              <option value="上午">上午</option>
-              <option value="中午">中午</option>
-              <option value="下午">下午</option>
-              <option value="傍晚">傍晚</option>
-              <option value="晚上">晚上</option>
-              <option value="待定">待定</option>
-              <option value="custom">自訂文字…</option>
-            </select>
-            <input id="item-time-custom" class="mag-input mt-1.5 hidden" placeholder="例：集合後出發" />
+        <div>
+          <label class="text-xs text-[#6B645E] block mb-1">時段（用選的，不用打字）</label>
+          <div class="flex items-center gap-1.5">
+            <input id="item-time-start" type="time" class="mag-input !px-2 flex-1" value="10:00" />
+            <span class="text-[#6B645E] text-xs shrink-0">～</span>
+            <input id="item-time-end" type="time" class="mag-input !px-2 flex-1" />
           </div>
-          <div>
+          <select id="item-time-mode" class="mag-input mt-1.5" onchange="syncItemTimeMode()">
+            <option value="clock">準確時間（上面選，結束可留空）</option>
+            <option value="全天">全天</option>
+            <option value="上午">上午</option>
+            <option value="中午">中午</option>
+            <option value="下午">下午</option>
+            <option value="傍晚">傍晚</option>
+            <option value="晚上">晚上</option>
+            <option value="待定">待定</option>
+            <option value="custom">自訂文字…</option>
+          </select>
+          <input id="item-time-custom" class="mag-input mt-1.5 hidden" placeholder="例：集合後出發" />
+        </div>
+        <div>
+          <label class="text-xs text-[#6B645E] block mb-1">標題／活動名稱</label>
+          <input id="item-title" class="mag-input" required />
+        </div>
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="min-w-0">
             <label class="text-xs text-[#6B645E] block mb-1">分類</label>
             <select id="item-cat" class="mag-input">
               <option value="景點">景點</option>
@@ -1286,13 +1307,7 @@
               <option value="其他">其他</option>
             </select>
           </div>
-        </div>
-        <div>
-          <label class="text-xs text-[#6B645E] block mb-1">標題／活動名稱</label>
-          <input id="item-title" class="mag-input" required />
-        </div>
-        <div class="grid grid-cols-2 gap-2.5">
-          <div>
+          <div class="min-w-0">
             <label class="text-xs text-[#6B645E] block mb-1">交通方式</label>
             <select id="item-transport" class="mag-input">
               <option value="步行">步行</option>
@@ -1309,15 +1324,15 @@
               <option value="其他">其他</option>
             </select>
           </div>
-          <div>
-            <label class="text-xs text-[#6B645E] block mb-1">費用</label>
-            <div class="flex gap-1.5">
-              <input id="item-cost" type="number" min="0" class="mag-input" value="0" />
-              <select id="item-cost-currency" class="mag-input !w-[104px] shrink-0">
-                <option value="JPY">日圓 ¥</option>
-                <option value="TWD">台幣 NT$</option>
-              </select>
-            </div>
+        </div>
+        <div>
+          <label class="text-xs text-[#6B645E] block mb-1">費用</label>
+          <div class="flex gap-1.5">
+            <input id="item-cost" type="number" inputmode="decimal" min="0" class="mag-input flex-1" value="0" />
+            <select id="item-cost-currency" class="mag-input !w-[120px] shrink-0">
+              <option value="JPY">日圓 ¥</option>
+              <option value="TWD">台幣 NT$</option>
+            </select>
           </div>
         </div>
         <div class="flex items-center gap-5 py-1">
@@ -1482,18 +1497,18 @@
             <input id="fl-arr-name" class="mag-input" placeholder="神戶機場" />
           </div>
         </div>
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
-          <div>
+        <div class="grid grid-cols-3 gap-2">
+          <div class="min-w-0">
             <label class="text-xs text-[#6B645E] block mb-1">出發日期</label>
             <input id="fl-date" class="mag-input" placeholder="3/13" />
           </div>
           <div>
             <label class="text-xs text-[#6B645E] block mb-1">起飛時間</label>
-            <input id="fl-dep-time" class="mag-input" placeholder="09:00" />
+            <input id="fl-dep-time" type="time" class="mag-input" />
           </div>
           <div>
             <label class="text-xs text-[#6B645E] block mb-1">抵達時間</label>
-            <input id="fl-arr-time" class="mag-input" placeholder="12:30" />
+            <input id="fl-arr-time" type="time" class="mag-input" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -1755,7 +1770,7 @@
           <div>
             <label class="text-xs text-[#6B645E] block mb-1">金額</label>
             <div class="flex gap-1.5">
-              <input id="ex-amount" type="number" min="0" class="mag-input" required />
+              <input id="ex-amount" type="number" inputmode="decimal" min="0" class="mag-input" required />
               <select id="ex-currency" class="mag-input !w-24 shrink-0">
                 <option value="JPY">JPY ¥</option>
                 <option value="TWD">TWD NT$</option>
@@ -1904,9 +1919,21 @@
     }
 
     const SECTION_KEYS = ['trip','members','flights','hotels','hotelCandidates','days','wishlist','prep','packing','extraExpenses'];
+    // lastSectionJson = 已知雲端內容（比對基準）；dirty = 本機有還沒送上雲端的變更。
+    // 兩者都存 localStorage，離線編輯關掉 APP 再打開，也會先把本機變更送上去，不被雲端舊資料蓋掉。
     let lastSectionJson = {};
-    let pushTimer = null, retryTimer = null, latestData = null;
+    try { lastSectionJson = JSON.parse(localStorage.getItem('kansai_last_sections') || '{}'); } catch {}
+    let dirty = false;
+    try { dirty = localStorage.getItem('kansai_dirty') === '1'; } catch {}
+    let pushTimer = null, retryTimer = null, pushing = false;
 
+    function setDirty(v) {
+      dirty = v;
+      try { localStorage.setItem('kansai_dirty', v ? '1' : ''); } catch {}
+    }
+    function persistBaseline() {
+      try { localStorage.setItem('kansai_last_sections', JSON.stringify(lastSectionJson)); } catch {}
+    }
     function assembleRemote(docData) {
       if (!docData) return null;
       const base = (docData.payload && typeof docData.payload === 'object') ? docData.payload : {};
@@ -1917,14 +1944,17 @@
     function rememberSections(data) {
       lastSectionJson = {};
       SECTION_KEYS.forEach(k => { lastSectionJson[k] = JSON.stringify(data ? data[k] : undefined); });
+      persistBaseline();
     }
     function applyRemote(remote) {
       if (!remote) return;
-      if (document.querySelector('.modal-backdrop.open')) {
+      // 本機有未推送變更或 modal 開著：先不要覆寫，存起來等推送完成/關窗後再套用
+      if (dirty || pushing || document.querySelector('.modal-backdrop.open')) {
         window.__pendingRemote = remote;
-        setSyncBadge('online', '有新更新');
+        if (dirty && !pushing) window.__cloudSync.pushNow();
         return;
       }
+      window.__pendingRemote = null;
       window.__cloudSync.isApplyingRemote = true;
       window.__applyRemoteState(remote);
       window.__cloudSync.isApplyingRemote = false;
@@ -1942,7 +1972,8 @@
               applyRemote(assembleRemote(snap.data()));
               if (!window.__pendingRemote) setSyncBadge('online', '已連線同步');
             } else {
-              await this.pushNow(window.__getCurrentState());
+              setDirty(true);
+              await this.pushNow();
             }
           }, (err) => {
             console.warn('Firestore 監聽失敗，切換為離線模式:', err);
@@ -1955,42 +1986,65 @@
       },
       push(data) {
         if (this.isApplyingRemote) return;
-        latestData = data;
+        setDirty(true);
         clearTimeout(pushTimer);
-        pushTimer = setTimeout(() => this.pushNow(latestData), 400);
+        pushTimer = setTimeout(() => this.pushNow(), 400);
       },
-      async pushNow(data) {
+      async pushNow() {
+        if (pushing) return;
+        const data = window.__getCurrentState && window.__getCurrentState();
         if (!data) return;
-        const size = new Blob([JSON.stringify(data)]).size;
-        if (size > 920000) {
-          window.__showToast('資料/照片超過雲端 1MB 限制，已先存於本機，請刪除部分照片');
-          setSyncBadge('offline', '容量超限');
-          return;
-        }
-        if (size > 700000) window.__showToast('雲端空間接近上限，建議少放幾張照片');
-        const changed = {};
+        const changed = {}, sentJson = {};
         SECTION_KEYS.forEach(k => {
           const json = JSON.stringify(data[k]);
           // 經 JSON 來回清掉 undefined 欄位（如新行程的 wishId），Firestore 不接受 undefined，
           // 直接傳原物件會讓整批寫入失敗、重新整理後新增的行程就消失
-          if (json !== lastSectionJson[k]) changed[k] = JSON.parse(json);
+          if (json !== lastSectionJson[k]) { changed[k] = JSON.parse(json); sentJson[k] = json; }
         });
-        if (Object.keys(changed).length === 0) { setSyncBadge('online', '已連線同步'); return; }
+        if (Object.keys(changed).length === 0) {
+          setDirty(false);
+          setSyncBadge('online', '已連線同步');
+          if (window.__pendingRemote && !document.querySelector('.modal-backdrop.open')) applyRemote(window.__pendingRemote);
+          return;
+        }
+        // 照片太大時只擋含照片的區段，其他小修改照常同步
+        const size = new Blob([JSON.stringify(data)]).size;
+        if (size > 920000) {
+          ['days', 'trip'].forEach(k => { delete changed[k]; delete sentJson[k]; });
+          window.__showToast('照片太多超過雲端上限，行程/封面照片先存本機，請刪除部分照片');
+          if (Object.keys(changed).length === 0) { setSyncBadge('offline', '容量超限'); return; }
+        } else if (size > 700000) {
+          window.__showToast('雲端空間接近上限，建議少放幾張照片');
+        }
+        pushing = true;
         setSyncBadge('syncing', '同步中');
         try {
           await setDoc(tripDocRef, { sections: changed, updatedAt: Date.now() }, { merge: true });
-          rememberSections(data);
-          setSyncBadge('online', '已連線同步');
+          // 只把「實際送出的快照」記為已同步；送出期間的新編輯下一次再送，不會被誤記
+          Object.keys(sentJson).forEach(k => { lastSectionJson[k] = sentJson[k]; });
+          persistBaseline();
+          pushing = false;
+          const cur = window.__getCurrentState();
+          const stillDirty = SECTION_KEYS.some(k => JSON.stringify(cur[k]) !== lastSectionJson[k]);
+          if (stillDirty) { this.push(cur); }
+          else {
+            setDirty(false);
+            setSyncBadge('online', '已連線同步');
+            if (window.__pendingRemote && !document.querySelector('.modal-backdrop.open')) applyRemote(window.__pendingRemote);
+          }
         } catch (err) {
+          pushing = false;
           console.warn('Firestore 寫入失敗，稍後重試:', err);
           setSyncBadge('offline', '離線模式');
           clearTimeout(retryTimer);
-          retryTimer = setTimeout(() => this.pushNow(latestData || data), 8000);
+          retryTimer = setTimeout(() => this.pushNow(), 8000);
         }
       },
+      applyPending() { if (window.__pendingRemote) applyRemote(window.__pendingRemote); },
       async manualRefresh() {
         setSyncBadge('syncing', '同步中');
         try {
+          if (dirty) await this.pushNow();
           const snap = await getDoc(tripDocRef);
           const remote = snap.exists() ? assembleRemote(snap.data()) : null;
           if (remote) {
@@ -1998,7 +2052,8 @@
             setSyncBadge('online', '已連線同步');
             window.__showToast('已與雲端完成同步');
           } else {
-            await this.pushNow(window.__getCurrentState());
+            setDirty(true);
+            await this.pushNow();
             window.__showToast('已建立雲端行程文件');
           }
         } catch (err) {
@@ -2011,9 +2066,9 @@
 
     // 離開/重新整理前把還在等 debounce 的變更立刻送出，避免剛新增就重新整理被雲端舊資料蓋掉
     window.addEventListener('pagehide', () => {
-      if (pushTimer && latestData) {
+      if (pushTimer) {
         clearTimeout(pushTimer); pushTimer = null;
-        window.__cloudSync.pushNow(latestData);
+        window.__cloudSync.pushNow();
       }
     });
 
@@ -2042,7 +2097,7 @@
       '交通': { badge: 'badge-blue', color: '#4A748C' },
       '購物': { badge: 'badge-gold', color: '#C8963E' },
       '住宿': { badge: 'badge-neutral', color: '#6B645E' },
-      '其他': { badge: 'badge-neutral', color: '#9E968E' }
+      '其他': { badge: 'badge-neutral', color: '#7A7268' }
     };
 
     function getWeatherSvg(type) {
@@ -2087,7 +2142,13 @@
         if (!Array.isArray(d[k])) d[k] = [];
       });
       if (!Array.isArray(d.hotelCandidates)) d.hotelCandidates = JSON.parse(JSON.stringify(DEFAULT_HOTEL_CANDIDATES));
-      d.days.forEach(day => { if (!Array.isArray(day.items)) day.items = []; });
+      if (!Number(d.trip.rate)) d.trip.rate = 0.215;
+      d.days.forEach(day => {
+        if (!Array.isArray(day.items)) day.items = [];
+        if (!day.weather || typeof day.weather !== 'object') day.weather = { icon: 'sun', temp: '', desc: '', outfit: '' };
+        day.label = day.label || '未命名'; day.subtitle = day.subtitle || '';
+        day.items.forEach(it => { it.time = it.time || '待定'; it.title = it.title || ''; it.cat = it.cat || '其他'; it.cost = Math.max(0, Number(it.cost) || 0); });
+      });
       if (state.dayIdx >= d.days.length) state.dayIdx = Math.max(0, d.days.length - 1);
     }
 
@@ -2952,6 +3013,7 @@
     }
 
     window.addEventListener('paste', async (e) => {
+      if (!isEditMode()) return;
       const items = e.clipboardData?.items;
       if (!items) return;
       for (const item of items) {
@@ -2966,7 +3028,7 @@
               document.getElementById('item-photo-preview').src = itemPhotoDraft;
               document.getElementById('item-photo-preview-wrap').classList.remove('hidden');
               showToast('已貼上照片到行程，請按儲存');
-            } else if (state.tab === 'home') {
+            } else if (state.tab === 'home' && !document.querySelector('.modal-backdrop.open')) {
               state.data.trip.coverPhoto = dataUrl;
               saveData(); renderHome(); showToast('已貼上首頁封面照片');
             }
@@ -2998,7 +3060,7 @@
     function esc(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
-    let toastTimer = null, undoSnapshot = null;
+    let toastTimer = null, undoSnapshot = null, undoAfterJson = null;
     function showToast(msg) {
       const el = document.getElementById('toast');
       el.textContent = msg;
@@ -3012,10 +3074,17 @@
       el.innerHTML = `${esc(msg)} <button onclick="undoDelete()" style="margin-left:10px;font-weight:700;text-decoration:underline;color:#F6DFB1;cursor:pointer;background:none;border:none;font-size:13px;">復原</button>`;
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => { el.classList.remove('show'); undoSnapshot = null; }, 6000);
+      setTimeout(() => { undoAfterJson = JSON.stringify(state.data); }, 0);
+      toastTimer = setTimeout(() => { el.classList.remove('show'); undoSnapshot = null; undoAfterJson = null; }, 6000);
     }
     function undoDelete() {
       if (!undoSnapshot) return;
+      if (undoAfterJson && JSON.stringify(state.data) !== undoAfterJson) {
+        undoSnapshot = null; undoAfterJson = null;
+        document.getElementById('toast').classList.remove('show');
+        showToast('刪除後已有其他修改，無法復原（避免蓋掉新內容）');
+        return;
+      }
       state.data = JSON.parse(undoSnapshot);
       undoSnapshot = null;
       ensureDefaults(); saveData(); renderAll();
@@ -3025,7 +3094,10 @@
     function toggleElderMode() {
       const on = document.body.classList.toggle('elder');
       try { localStorage.setItem('elder_mode', on ? '1' : ''); } catch {}
-      document.getElementById('elder-btn').classList.toggle('mag-btn-primary', on);
+      const eb = document.getElementById('elder-btn');
+      eb.classList.toggle('mag-btn-primary', on);
+      eb.textContent = on ? '大字：開' : '大字';
+      eb.setAttribute('aria-pressed', on ? 'true' : 'false');
       showToast(on ? '大字模式開啟' : '大字模式關閉');
     }
     async function shareTrip() {
@@ -3137,9 +3209,11 @@
       const stops = dayRouteStops(day);
       if (!stops.length) {
         stopsEl.innerHTML = '<span class="text-[#6B645E]">這天還沒有行程，新增後地圖會自動畫出路線。</span>';
+        frame.style.display = 'none';
         if (frame.dataset.route !== '') { frame.dataset.route = ''; frame.removeAttribute('src'); }
         return;
       }
+      frame.style.display = '';
       stopsEl.innerHTML = stops.map((t, i) =>
         `<span class="mag-badge ${i === 0 ? 'badge-matcha' : i === stops.length - 1 ? 'badge-terra' : 'badge-blue'}">${i + 1}. ${esc(t)}</span>${i < stops.length - 1 ? '<span class="text-[#C9C0B4]">→</span>' : ''}`
       ).join('');
@@ -3150,19 +3224,23 @@
         ? `https://maps.google.com/maps?q=${encodeURIComponent(stops[0])}&z=14&output=embed`
         : `https://maps.google.com/maps?saddr=${encodeURIComponent(stops[0])}&daddr=${stops.slice(1).map(t => encodeURIComponent(t)).join('+to:')}&z=12&output=embed`;
     }
+    let modalDirty = false;
+    document.addEventListener('input', (e) => {
+      if (e.target.closest && e.target.closest('.modal-backdrop.open')) modalDirty = true;
+    });
     function openModal(id) {
-      document.getElementById(id).classList.add('open');
+      modalDirty = false;
+      const el = document.getElementById(id);
+      el.classList.add('open');
+      el.setAttribute('role', 'dialog');
+      el.setAttribute('aria-modal', 'true');
       document.body.style.overflow = 'hidden';
     }
     function closeModal(id) {
       document.getElementById(id).classList.remove('open');
       if (!document.querySelector('.modal-backdrop.open')) {
         document.body.style.overflow = '';
-        if (window.__pendingRemote) {
-          const remote = window.__pendingRemote; window.__pendingRemote = null;
-          window.__applyRemoteState(remote);
-          showToast('已套用旅伴剛剛的更新');
-        }
+        if (window.__pendingRemote && window.__cloudSync) window.__cloudSync.applyPending();
       }
     }
     document.addEventListener('keydown', e => {
@@ -3173,7 +3251,11 @@
     document.addEventListener('visibilitychange', () => {
       document.body.classList.toggle('anim-paused', document.hidden);
     });
-    function backdropClose(e, id) { if (e.target.id === id) closeModal(id); }
+    function backdropClose(e, id) {
+      if (e.target.id !== id) return;
+      if (modalDirty && id !== 'pin-modal' && !confirm('有還沒儲存的內容，確定要關閉嗎？')) return;
+      closeModal(id);
+    }
 
     function switchTab(tab) {
       state.tab = tab;
@@ -3215,11 +3297,11 @@
       const targetDate = new Date(trip.startDate + 'T00:00:00');
       const today = new Date(); today.setHours(0, 0, 0, 0);
       const diff = Math.ceil((targetDate - today) / (1000 * 60 * 60 * 24));
-      document.getElementById('countdown-display').textContent = diff > 0 ? `${diff} 天` : diff === 0 ? '就是今天' : Math.abs(diff) <= state.data.days.length ? `旅程第 ${Math.abs(diff) + 1} 天` : '旅程已結束';
+      document.getElementById('countdown-display').textContent = isNaN(diff) ? '日期待設定' : diff > 0 ? `${diff} 天` : diff === 0 ? '就是今天' : Math.abs(diff) <= state.data.days.length ? `旅程第 ${Math.abs(diff) + 1} 天` : '旅程已結束';
 
       // 登機證機票造型卡片
       // 登機證機票造型卡片（升級分欄版）
-      document.getElementById('home-flights-list').innerHTML = flights.map(f => {
+      document.getElementById('home-flights-list').innerHTML = flights.length ? flights.map(f => {
         const isP = f.status === 'pending';
         const depCode = f.depCode || '---';
         const arrCode = f.arrCode || '---';
@@ -3263,7 +3345,7 @@
                       <div class="flex-1 border-t-[1.5px] border-dashed border-[#C9C0B4]"></div>
                       <span class="w-1.5 h-1.5 rounded-full bg-[#C9C0B4] shrink-0"></span>
                     </div>
-                    <span class="text-[10px] tracking-[0.2em] text-[#9E968E] mt-1">直飛 NON-STOP</span>
+                    <span class="text-[10px] tracking-[0.2em] text-[#7A7268] mt-1">直飛 NON-STOP</span>
                   </div>
 
                   <div class="text-right min-w-0">
@@ -3293,7 +3375,7 @@
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `<div class="text-xs text-[#6B645E] py-2">尚無航班資訊，編輯模式下可新增。</div>`;
 
       // 每日行程大綱（登機證與待訂提醒之間）
       document.getElementById('home-outline-list').innerHTML = days.map((d, i) => {
@@ -3307,7 +3389,7 @@
           ? places.map(t => esc(t)).join('<span class="outline-arrow">→</span>')
           : '自由活動，慢慢來就好';
         return `
-          <div onclick="jumpToDay(${i})" class="outline-row" role="button" aria-label="查看 ${esc(dateText)} 詳細行程">
+          <div onclick="jumpToDay(${i})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();jumpToDay(${i});}" tabindex="0" class="outline-row" role="button" aria-label="查看 ${esc(dateText)} 詳細行程">
             <div class="outline-date" style="color:${fg};background:${bg}">
               <span class="outline-date-main">${esc(dateText)}</span>
               <span class="outline-date-sub">${esc(weekText)}${weekText ? '・' : ''}Day ${i + 1}</span>
@@ -3369,7 +3451,16 @@
       document.getElementById('home-budget-twd').textContent = `約 NT$${fmt(toTWD(totalYen))}・已實際記帳 ¥${fmt(spentYen)}`;
     }
 
-    function jumpToDay(idx) { state.dayIdx = idx; switchTab('itinerary'); }
+    function jumpToDay(idx) {
+      state.dayIdx = idx;
+      state.itinerarySearch = '';
+      const inp = document.getElementById('itinerary-search'); if (inp) inp.value = '';
+      switchTab('itinerary');
+      requestAnimationFrame(() => {
+        const pill = document.querySelectorAll('#day-tabs .day-pill')[idx];
+        if (pill) pill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      });
+    }
 
     // ==================== 每日行程 ====================
     function renderItinerary() {
@@ -3466,7 +3557,7 @@
               ${!isLast ? `<div class="timeline-line"></div>` : ''}
             </div>
 
-            <article draggable="true" ondragstart="dragItemStart(event, ${idx})" ondragover="event.preventDefault()" ondrop="dropItem(event, ${idx})" class="flex-1 min-w-0 ${it.pending ? 'mag-card-pending' : 'mag-card'} mag-card-interactive p-4 ${it.done ? 'opacity-65' : ''}">
+            <article draggable="${isEditMode() && !(state.itinerarySearch || '').trim()}" ondragstart="dragItemStart(event, ${idx})" ondragend="dragIdx = null" ondragover="event.preventDefault()" ondrop="dropItem(event, ${idx})" class="flex-1 min-w-0 ${it.pending ? 'mag-card-pending' : 'mag-card'} mag-card-interactive p-4 ${it.done ? 'opacity-65' : ''}">
               <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                 <div class="flex flex-wrap items-center gap-1.5">
                   <span class="font-zen text-xs font-bold text-[#6B645E]">${esc(it.time)}</span>
@@ -3489,8 +3580,6 @@
                 <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="mag-btn text-xs px-3 py-1 rounded-full text-[#4A748C]">地圖導航</a>
                 <div class="flex items-center gap-1">
                   <button type="button" onpointerdown="startTouchDrag(event, ${idx})" title="按住拖曳排序" aria-label="拖曳排序" class="drag-handle mag-btn text-sm px-2.5 py-1 rounded-lg text-[#6B645E]">⠿</button>
-                  <button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="mag-btn text-xs px-2 py-1 rounded-lg disabled:opacity-30">↑</button>
-                  <button onclick="moveItem(${idx}, 1)" ${idx === total - 1 ? 'disabled' : ''} class="mag-btn text-xs px-2 py-1 rounded-lg disabled:opacity-30">↓</button>
                   <button onclick="openCopyItemModal('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">複製到…</button>
                   <button onclick="openItemModal('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">編輯</button>
                   <button onclick="deleteItem('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
@@ -3504,6 +3593,8 @@
 
     function selectDay(idx) {
       state.dayIdx = idx;
+      state.itinerarySearch = '';
+      const inp = document.getElementById('itinerary-search'); if (inp) inp.value = '';
       const tl = document.getElementById('itinerary-timeline');
       tl.classList.remove('anim-fade-up');
       void tl.offsetWidth;
@@ -3737,8 +3828,9 @@
       const mode = document.getElementById('item-time-mode').value;
       if (mode === 'custom') return document.getElementById('item-time-custom').value.trim() || '待定';
       if (mode !== 'clock') return mode;
-      const start = document.getElementById('item-time-start').value || '10:00';
-      const end = document.getElementById('item-time-end').value;
+      let start = document.getElementById('item-time-start').value || '10:00';
+      let end = document.getElementById('item-time-end').value;
+      if (end && end < start) [start, end] = [end, start];
       return end ? `${start}～${end}` : start;
     }
 
@@ -3789,7 +3881,8 @@
       const id = document.getElementById('item-id').value;
       const arr = state.data.days[state.dayIdx].items;
       const existing = id ? arr.find(i => i.id === id) : null;
-      const costOrig = Number(document.getElementById('item-cost').value) || 0;
+      if (id && !existing) { closeModal('item-modal'); renderAll(); showToast('此行程已被刪除'); return; }
+      const costOrig = Math.max(0, Number(document.getElementById('item-cost').value) || 0);
       const costCurrency = document.getElementById('item-cost-currency').value === 'TWD' ? 'TWD' : 'JPY';
       const rate = Number(state.data.trip.rate) || 0.215;
       const obj = {
@@ -3798,7 +3891,9 @@
         cat: document.getElementById('item-cat').value,
         title: document.getElementById('item-title').value.trim(),
         transport: document.getElementById('item-transport').value,
-        cost: costCurrency === 'TWD' ? Math.round(costOrig / rate) : costOrig,
+        cost: (existing && existing.costCurrency === costCurrency && Number(existing.costOrig) === costOrig)
+          ? existing.cost
+          : (costCurrency === 'TWD' ? Math.round(costOrig / rate) : costOrig),
         costCurrency,
         costOrig,
         must: document.getElementById('item-must').checked,
@@ -3826,10 +3921,9 @@
     function deleteItem(id) {
       const it = state.data.days[state.dayIdx].items.find(i => i.id === id);
       showUndoToast('已刪除行程');
-      if (it && it.wishId) {
-        const w = state.data.wishlist.find(x => x.id === it.wishId);
-        if (w && w.linkedItemId === id) clearWishLink(w);
-      }
+      state.data.wishlist.forEach(w => {
+        if (w.linkedItemId === id || (it && it.wishId && w.id === it.wishId)) clearWishLink(w);
+      });
       (state.data.prep || []).forEach(p => { if (p.linkedItemId === id) delete p.linkedItemId; });
       state.data.days[state.dayIdx].items = state.data.days[state.dayIdx].items.filter(i => i.id !== id);
       saveData(); renderAll();
@@ -3863,13 +3957,14 @@
       } catch { return null; }
     }
     async function autoUpdateRate() {
+      if (!isEditMode()) return;
       try {
         const last = Number(localStorage.getItem('rate_updated_at') || 0);
         if (Date.now() - last < 12 * 3600000) return;
         const res = await fetch('https://api.frankfurter.app/latest?from=JPY&to=TWD');
         const j = await res.json();
         const r = j && j.rates && j.rates.TWD;
-        if (r && state.data && Math.abs(r - state.data.trip.rate) > 0.0005) {
+        if (r && state.data && Math.abs(r - (Number(state.data.trip.rate) || 0.215)) > 0.0005) {
           state.data.trip.rate = Math.round(r * 1000) / 1000;
           saveData(); renderAll();
           showToast(`匯率已自動更新為 ${state.data.trip.rate}`);
@@ -3919,6 +4014,7 @@ function openFlightModal(id) {
       e.preventDefault();
       const id = document.getElementById('fl-id').value;
       const f = state.data.flights.find(x => x.id === id);
+      if (id && !f) { closeModal('flight-modal'); renderHome(); showToast('此航班已被刪除'); return; }
       if (f) {
         f.label = document.getElementById('fl-label').value.trim();
         f.status = document.getElementById('fl-status').value;
@@ -4053,15 +4149,15 @@ function openFlightModal(id) {
       container.innerHTML = citiesToShow.map(city => {
         const cityList = list.filter(w => wishCityOf(w) === city);
         if (cityList.length === 0) return '';
-        const catsToShow = state.wishFilter === '全部' ? WISH_CATS : [state.wishFilter];
+        const catsToShow = state.wishFilter === '全部' ? [...WISH_CATS, '其他'] : [state.wishFilter];
         const catSections = catsToShow.map(cat => {
-          const catList = cityList.filter(w => w.cat === cat);
+          const catList = cityList.filter(w => cat === '其他' ? !WISH_CATS.includes(w.cat) : w.cat === cat);
           if (catList.length === 0) return '';
           return `
             <div>
               <div class="flex items-center gap-2 mb-2 px-0.5">
                 <span class="text-xs font-bold text-[#3A3633]">${cat}</span>
-                <span class="text-[11px] text-[#9E968E]">${catList.length} 項</span>
+                <span class="text-[11px] text-[#7A7268]">${catList.length} 項</span>
                 <span class="flex-1 border-t border-dotted border-[#E4DCCF]"></span>
               </div>
               <div class="grid sm:grid-cols-2 gap-3.5">${catList.map(cardHtml).join('')}</div>
@@ -4072,7 +4168,7 @@ function openFlightModal(id) {
             <div class="flex items-center gap-2 mb-3">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${WISH_CITY_COLORS[city]}"></span>
               <h3 class="font-zen text-base font-bold text-[#3A3633]">${city}</h3>
-              <span class="text-[11px] text-[#9E968E]">${cityList.length} 項</span>
+              <span class="text-[11px] text-[#7A7268]">${cityList.length} 項</span>
             </div>
             <div class="space-y-4">${catSections}</div>
           </section>`;
@@ -4223,11 +4319,13 @@ function openFlightModal(id) {
       };
       if (id) {
         const i = state.data.wishlist.findIndex(x => x.id === id);
+        if (i === -1) { closeModal('wish-modal'); renderAll(); showToast('此願望已被刪除'); return; }
         if (i !== -1) {
           const old = state.data.wishlist[i];
           obj.linkedItemId = old.linkedItemId; obj.linkedMode = old.linkedMode; obj.linkedSummary = old.linkedSummary;
           state.data.wishlist[i] = obj;
           const link = findWishLink(obj);
+          if (link) link.item.done = obj.status === 'done';
           if (link && obj.linkedMode === 'new') {
             link.item.title = obj.name; link.item.cat = obj.cat || '景點';
             link.item.note = [obj.area, obj.hours, obj.price, obj.note].filter(Boolean).join('・');
@@ -4245,6 +4343,7 @@ function openFlightModal(id) {
     function deleteWish(id) {
       const w = state.data.wishlist.find(x => x.id === id);
       const link = w && findWishLink(w);
+      if (link && w.linkedMode !== 'note' && !confirm(`「${w.name}」已排入 ${link.day.label} 行程，刪除願望會連同該行程一起刪除，確定嗎？`)) return;
       showUndoToast('已刪除願望項目');
       if (link) {
         if (w.linkedMode === 'note') {
@@ -4262,7 +4361,7 @@ function openFlightModal(id) {
     // ==================== 住宿候補（含候補清單與地圖連動） ====================
     function renderChecklist() {
       ensureDefaults();
-      document.getElementById('hotels-container').innerHTML = state.data.hotels.map(h => {
+      document.getElementById('hotels-container').innerHTML = state.data.hotels.length ? state.data.hotels.map(h => {
         const isP = h.status === 'pending';
         const mapUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(h.name + ' ' + (h.address || ''))}`;
         return `
@@ -4270,7 +4369,7 @@ function openFlightModal(id) {
             <div onclick="openHotelModal('${h.id}')" class="cursor-pointer">
               <div class="flex items-center justify-between mb-1.5">
                 <span class="mag-badge ${isP ? 'badge-terra-solid' : 'badge-matcha'}">${isP ? '待訂' : '已確認'}</span>
-                <span class="text-[11px] text-[#6B645E] underline">編輯</span>
+                <span class="edit-only text-[11px] text-[#6B645E] underline">編輯</span>
               </div>
               <div class="font-zen text-sm font-bold">${esc(h.name)}</div>
               <div class="text-xs text-[#6B645E] mt-1">${esc(h.dates)}・${esc(h.address)}</div>
@@ -4285,7 +4384,7 @@ function openFlightModal(id) {
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') : `<div class="text-xs text-[#6B645E] py-2">尚無已安排住宿，編輯模式下可新增。</div>`;
 
       const cands = state.data.hotelCandidates || [];
       const candEl = document.getElementById('hotel-candidates-container');
@@ -4329,7 +4428,7 @@ function openFlightModal(id) {
             <div class="flex items-center gap-2 mb-2.5">
               <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${WISH_CITY_COLORS[city]}"></span>
               <h3 class="font-zen text-sm font-bold text-[#3A3633]">${city}</h3>
-              <span class="text-[11px] text-[#9E968E]">${list.length} 間</span>
+              <span class="text-[11px] text-[#7A7268]">${list.length} 間</span>
             </div>
             <div class="grid sm:grid-cols-2 gap-3">${list.map(cardHtml).join('')}</div>
           </section>`;
@@ -4343,7 +4442,7 @@ function openFlightModal(id) {
       const todayStr = new Date().toLocaleDateString('en-CA');
       const sortedPrep = [...prep].sort((a, b) =>
         (a.done - b.done) || ((a.dueDate || '9999') < (b.dueDate || '9999') ? -1 : (a.dueDate || '9999') > (b.dueDate || '9999') ? 1 : 0));
-      document.getElementById('prep-list').innerHTML = sortedPrep.map(p => {
+      document.getElementById('prep-list').innerHTML = sortedPrep.length ? sortedPrep.map(p => {
         const link = findPrepLink(p);
         let dueBadge = '';
         if (p.dueDate) {
@@ -4366,17 +4465,19 @@ function openFlightModal(id) {
             <button onclick="deletePrep('${p.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
           </span>
         </div>`;
-      }).join('');
+      }).join('') : `<div class="text-xs text-[#6B645E] py-2">尚無票券與提醒，編輯模式下可新增。</div>`;
 
       const ownerSel = document.getElementById('pack-owner');
-      if (ownerSel && !ownerSel.options.length) {
+      if (ownerSel) {
+        const curOwner = ownerSel.value;
         ownerSel.innerHTML = `<option value="">誰負責</option>` + state.data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+        ownerSel.value = curOwner;
       }
       const packKw = (state.packSearch || '').trim().toLowerCase();
       const pack = state.data.packing.filter(x => !packKw || x.text.toLowerCase().includes(packKw));
-      const pkDone = pack.filter(p => p.done).length;
-      document.getElementById('pack-progress-text').textContent = `${pkDone} / ${pack.length}`;
-      document.getElementById('pack-progress-bar').style.width = `${pack.length ? Math.round((pkDone / pack.length) * 100) : 0}%`;
+      const pkDone = state.data.packing.filter(p => p.done).length;
+      document.getElementById('pack-progress-text').textContent = `${pkDone} / ${state.data.packing.length}`;
+      document.getElementById('pack-progress-bar').style.width = `${state.data.packing.length ? Math.round((pkDone / state.data.packing.length) * 100) : 0}%`;
 
       const cats = [...new Set(['證件錢包', '衣物穿搭', '3C 充電', '盥洗藥品', '其他用品', ...state.data.packing.map(x => x.cat)])];
       document.getElementById('pack-list').innerHTML = cats.map(c => {
@@ -4395,13 +4496,13 @@ function openFlightModal(id) {
                     <input type="checkbox" ${p.done ? 'checked' : ''} onchange="togglePack('${p.id}')" class="mag-check" />
                     <span class="text-xs sm:text-sm ${p.done ? 'line-through text-[#6B645E]' : ''}">${esc(p.text)}${p.owner ? ` <span class="mag-badge badge-blue">${esc(p.owner)}</span>` : ''}</span>
                   </label>
-                  <button onclick="deletePack('${p.id}')" class="text-[11px] text-[#6B645E] hover:text-[#C96A4B] underline shrink-0 cursor-pointer">刪</button>
+                  <button onclick="deletePack('${p.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B] shrink-0">刪</button>
                 </div>
               `).join('')}
             </div>
           </div>
         `;
-      }).join('');
+      }).join('') || `<div class="text-xs text-[#6B645E] py-2">${packKw ? '搜尋不到符合的打包項目。' : '尚無打包項目，編輯模式下可新增。'}</div>`;
     }
 
     function openHotelModal(id = null) {
@@ -4437,7 +4538,8 @@ function openFlightModal(id) {
       };
       if (id) {
         const i = state.data.hotels.findIndex(x => x.id === id);
-        if (i !== -1) state.data.hotels[i] = obj;
+        if (i === -1) { closeModal('hotel-modal'); renderAll(); showToast('此住宿已被刪除'); return; }
+        state.data.hotels[i] = obj;
       } else state.data.hotels.push(obj);
       saveData(); closeModal('hotel-modal'); renderAll(); showToast('住宿資訊已儲存');
     }
@@ -4473,7 +4575,8 @@ function openFlightModal(id) {
       };
       if (id) {
         const idx = state.data.hotelCandidates.findIndex(x => x.id === id);
-        if (idx !== -1) state.data.hotelCandidates[idx] = obj;
+        if (idx === -1) { closeModal('hotel-cand-modal'); renderChecklist(); showToast('此候補已被刪除'); return; }
+        state.data.hotelCandidates[idx] = obj;
       } else {
         state.data.hotelCandidates.unshift(obj);
       }
@@ -4503,6 +4606,7 @@ function openFlightModal(id) {
 
     function handleAddPrep(e) {
       e.preventDefault();
+      if (!isEditMode()) return;
       const inp = document.getElementById('prep-input');
       if (!inp.value.trim()) return;
       state.data.prep.unshift({ id: uid('pr-'), text: inp.value.trim(), done: false });
@@ -4515,6 +4619,22 @@ function openFlightModal(id) {
         if (item) return { dayIdx: d, day: state.data.days[d], item };
       }
       return null;
+    }
+    function recomputeItemPending(itemId) {
+      if (!itemId) return;
+      const linked = state.data.prep.filter(x => x.linkedItemId === itemId);
+      if (!linked.length) return;
+      for (const day of state.data.days) {
+        const item = day.items.find(i => i.id === itemId);
+        if (item) {
+          item.pending = linked.some(x => !x.done);
+          if (item.wishId) {
+            const w = state.data.wishlist.find(x => x.id === item.wishId);
+            if (w && w.status !== 'done') w.status = item.pending ? 'pending' : 'normal';
+          }
+          return;
+        }
+      }
     }
     function syncPrepToItem(p) {
       const link = findPrepLink(p);
@@ -4533,8 +4653,10 @@ function openFlightModal(id) {
       saveData(); renderAll();
     }
     function deletePrep(id) {
+      const p = state.data.prep.find(x => x.id === id);
       showUndoToast('已刪除提醒');
       state.data.prep = state.data.prep.filter(x => x.id !== id);
+      if (p) recomputeItemPending(p.linkedItemId);
       saveData(); renderAll();
     }
     function openPrepModal(id) {
@@ -4564,18 +4686,21 @@ function openFlightModal(id) {
     function savePrep(e) {
       e.preventDefault();
       const p = state.data.prep.find(x => x.id === document.getElementById('pr-id').value);
-      if (!p) return;
+      if (!p) { closeModal('prep-modal'); renderAll(); showToast('此提醒已被刪除'); return; }
+      const oldLinkedId = p.linkedItemId;
       p.text = document.getElementById('pr-text').value.trim();
       p.dueDate = document.getElementById('pr-due').value || '';
       const dayVal = document.getElementById('pr-day').value;
       const itemId = dayVal === '' ? '' : document.getElementById('pr-item').value;
-      if (itemId) { p.linkedItemId = itemId; syncPrepToItem(p); }
+      if (itemId) { p.linkedItemId = itemId; recomputeItemPending(itemId); }
       else delete p.linkedItemId;
+      if (oldLinkedId && oldLinkedId !== itemId) recomputeItemPending(oldLinkedId);
       saveData(); closeModal('prep-modal'); renderAll(); showToast('提醒已儲存');
     }
 
     function handleAddPack(e) {
       e.preventDefault();
+      if (!isEditMode()) return;
       const inp = document.getElementById('pack-input');
       const cat = document.getElementById('pack-cat').value;
       if (!inp.value.trim()) return;
@@ -4595,6 +4720,7 @@ function openFlightModal(id) {
     // ==================== 記帳統計＆多人分帳 ====================
     function addSplitMember(e) {
       e.preventDefault();
+      if (!isEditMode()) return;
       ensureDefaults();
       const inp = document.getElementById('split-member-input');
       const name = inp.value.trim();
@@ -4608,6 +4734,8 @@ function openFlightModal(id) {
     function removeSplitMember(name) {
       ensureDefaults();
       if (state.data.members.length <= 1) { showToast('至少需保留 1 位成員'); return; }
+      const used = state.data.extraExpenses.filter(ex => ex.payer === name || (ex.participants || []).includes(name)).length;
+      if (used && !confirm(`「${name}」出現在 ${used} 筆記帳裡。移除後舊記帳仍保留這個名字結算，確定移除嗎？`)) return;
       showUndoToast(`已移除「${name}」`);
       state.data.members = state.data.members.filter(m => m !== name);
       saveData(); renderBudget();
@@ -4683,11 +4811,12 @@ function openFlightModal(id) {
       document.getElementById('budget-grand-twd').textContent = `約 NT$${fmt(toTWD(grand))}・已實際記帳 ¥${fmt(spent)}（約 NT$${fmt(toTWD(spent))}）`;
       document.getElementById('budget-daily-avg').textContent = `日均 ¥${fmt(grand / Math.max(1, state.data.days.length))}`;
       document.getElementById('rate-inline-input').value = state.data.trip.rate;
+      document.getElementById('rate-view-text').textContent = `匯率 1 JPY = ${state.data.trip.rate} TWD`;
 
       document.getElementById('split-members-chips').innerHTML = state.data.members.map(m => `
         <span class="mag-badge badge-matcha !py-1 !px-2.5">
           <span>${esc(m)}</span>
-          ${state.data.members.length > 1 ? `<button type="button" onclick="removeSplitMember('${esc(m)}')" class="ml-1 opacity-60 hover:opacity-100 cursor-pointer">×</button>` : ''}
+          ${state.data.members.length > 1 ? `<button type="button" data-name="${esc(m)}" onclick="removeSplitMember(this.dataset.name)" class="ml-1 px-1.5 py-0.5 opacity-60 hover:opacity-100 cursor-pointer">×</button>` : ''}
         </span>
       `).join('');
 
@@ -4766,6 +4895,7 @@ function openFlightModal(id) {
     }
 
     function updateRateInline(val) {
+      if (!isEditMode()) return;
       const r = Number(val);
       if (r > 0) { state.data.trip.rate = r; saveData(); renderAll(); showToast(`匯率已更新為 ${r}`); }
     }
@@ -4782,17 +4912,19 @@ function openFlightModal(id) {
       document.getElementById('ex-title').value = ex ? ex.title : '';
 
       const payerSelect = document.getElementById('ex-payer');
-      payerSelect.innerHTML = state.data.members.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
-      if (ex && ex.payer && state.data.members.includes(ex.payer)) {
-        payerSelect.value = ex.payer;
-      }
+      const payerOptions = [...state.data.members];
+      if (ex && ex.payer && !payerOptions.includes(ex.payer)) payerOptions.push(ex.payer);
+      payerSelect.innerHTML = payerOptions.map(m => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      if (ex && ex.payer) payerSelect.value = ex.payer;
 
       const selectedSet = new Set(
         ex && Array.isArray(ex.participants) && ex.participants.length > 0
           ? ex.participants
           : state.data.members
       );
-      document.getElementById('ex-participants').innerHTML = state.data.members.map(m => `
+      const partOptions = [...state.data.members];
+      selectedSet.forEach(m => { if (!partOptions.includes(m)) partOptions.push(m); });
+      document.getElementById('ex-participants').innerHTML = partOptions.map(m => `
         <label class="inline-flex items-center gap-1.5 text-xs cursor-pointer bg-white border border-[#EAE5DC] rounded-full px-3 py-1">
           <input type="checkbox" name="ex-part" value="${esc(m)}" ${selectedSet.has(m) ? 'checked' : ''} class="mag-check" />
           <span>${esc(m)}</span>
@@ -4810,13 +4942,16 @@ function openFlightModal(id) {
         showToast('請至少勾選一位分攤成員');
         return;
       }
-      const origAmount = Number(document.getElementById('ex-amount').value) || 0;
+      const origAmount = Math.max(0, Number(document.getElementById('ex-amount').value) || 0);
       const currency = document.getElementById('ex-currency').value;
       const rate = Number(state.data.trip.rate) || 0.215;
+      const existingEx = id ? state.data.extraExpenses.find(x => x.id === id) : null;
+      if (id && !existingEx) { closeModal('expense-modal'); renderAll(); showToast('此記帳已被刪除'); return; }
+      const keepAmount = existingEx && existingEx.currency === currency && Number(existingEx.origAmount) === origAmount;
       const obj = {
         id: id || uid('ex-'),
         cat: document.getElementById('ex-cat').value,
-        amount: currency === 'TWD' ? Math.round(origAmount / rate) : origAmount,
+        amount: keepAmount ? existingEx.amount : (currency === 'TWD' ? Math.round(origAmount / rate) : origAmount),
         origAmount, currency,
         date: document.getElementById('ex-date').value || '',
         title: document.getElementById('ex-title').value.trim(),
@@ -4887,8 +5022,11 @@ function openFlightModal(id) {
       reader.onload = ev => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!parsed.days || !parsed.trip) throw new Error();
-          if (!confirm('匯入備份會覆蓋目前所有行程與記帳資料，並同步給所有旅伴。確定要繼續嗎？')) return;
+          if (!parsed || typeof parsed !== 'object' || !Array.isArray(parsed.days) || !parsed.days.length
+              || !parsed.trip || typeof parsed.trip !== 'object'
+              || parsed.days.some(d => !d || typeof d !== 'object' || !Array.isArray(d.items))) throw new Error();
+          if (!confirm('匯入備份會覆蓋目前所有行程與記帳資料，並同步給所有旅伴。匯入前會先自動下載目前資料當備份。確定要繼續嗎？')) return;
+          downloadBlob(new Blob([JSON.stringify(state.data, null, 2)], { type: 'application/json' }), '匯入前自動備份.json');
           state.data = parsed; ensureDefaults(); state.dayIdx = 0;
           saveData(); closeModal('backup-modal'); renderAll(); showToast('已成功還原備份');
         } catch { showToast('檔案格式錯誤'); }
@@ -4907,7 +5045,10 @@ function openFlightModal(id) {
       try {
         if (localStorage.getItem('elder_mode')) {
           document.body.classList.add('elder');
-          document.getElementById('elder-btn').classList.add('mag-btn-primary');
+          const eb = document.getElementById('elder-btn');
+          eb.classList.add('mag-btn-primary');
+          eb.textContent = '大字：開';
+          eb.setAttribute('aria-pressed', 'true');
         }
       } catch {}
       applyEditMode();
