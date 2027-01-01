@@ -80,6 +80,21 @@
     body.elder .mag-btn { min-height: 48px; font-size: 15px; }
     body.elder .nav-tab { font-size: 16px; padding: 15px 4px; }
     body.elder .day-pill { font-size: 15px; padding: 12px 16px; }
+    /* 首頁每日行程大綱（給長輩一眼看懂每天去哪） */
+    .outline-row { display: flex; gap: 12px; align-items: stretch; padding: 12px 4px; border-bottom: 1px solid #EFE9DF; cursor: pointer; border-radius: 12px; }
+    .outline-row:last-child { border-bottom: none; }
+    .outline-row:hover { background-color: #FBF7EF; }
+    .outline-date { width: 66px; flex-shrink: 0; border-radius: 14px; padding: 8px 4px; text-align: center; display: flex; flex-direction: column; justify-content: center; gap: 1px; }
+    .outline-date-main { font-family: 'Zen Maru Gothic','Noto Sans TC',sans-serif; font-size: 17px; font-weight: 700; line-height: 1.2; }
+    .outline-date-sub { font-size: 11px; font-weight: 600; opacity: .85; line-height: 1.3; }
+    .outline-theme { font-size: 16px; font-weight: 700; color: #3A3633; line-height: 1.4; }
+    .outline-places { font-size: 14.5px; color: #5A544E; line-height: 1.65; margin-top: 2px; }
+    .outline-arrow { color: #C9BBA6; margin: 0 5px; font-weight: 700; }
+    .outline-chevron { align-self: center; color: #C9C0B4; font-size: 22px; line-height: 1; flex-shrink: 0; }
+    body.elder .outline-theme { font-size: 18px; }
+    body.elder .outline-places { font-size: 16.5px; }
+    body.elder .outline-date-main { font-size: 19px; }
+    body.elder .outline-date-sub { font-size: 13px; }
     /* 觀看模式：藏起所有編輯類控制 */
     body.view-mode button[onclick*="Modal"],
     body.view-mode button[onclick*="delete"],
@@ -963,6 +978,16 @@
           <span class="edit-only text-[11px] text-[#6B645E]">點擊機票即可編輯</span>
         </div>
         <div id="home-flights-list" class="grid gap-3.5"></div>
+      </div>
+
+      <!-- 每日行程大綱：每天主要去哪些地方（由每日行程自動整理） -->
+      <div class="mag-card p-5">
+        <div class="flex items-center justify-between gap-2 px-1">
+          <h2 class="font-zen text-base font-bold text-[#3A3633]">🗓️ 每日行程大綱</h2>
+          <span class="text-[11px] text-[#6B645E] shrink-0">點一天看詳細行程</span>
+        </div>
+        <p class="text-xs text-[#6B645E] px-1 mt-1">每天主要去這些地方，先看大綱就好，不用一頁一頁翻。</p>
+        <div id="home-outline-list" class="mt-1"></div>
       </div>
 
       <!-- 顯眼的「待訂」提醒區 -->
@@ -2955,6 +2980,32 @@
       const use = places.length ? places : day.items.map(i => i.title).filter(Boolean);
       return use.map(t => city && !t.includes(city) ? `${t} ${city}` : t);
     }
+    // 首頁大綱：從當日行程挑出主要地點，濾掉用餐/移動/入住等非地點項目
+    function homeOutlinePlaces(day) {
+      if (!day || !Array.isArray(day.items)) return [];
+      const skip = /退房|寄放|check-in|入住|回飯店|返回|買補給|整理行李|集合出發|打包|待排定/;
+      const seen = new Set();
+      const places = [];
+      day.items.forEach(it => {
+        let t = String(it.title || '').trim();
+        if (!t || skip.test(t) || t.includes('→')) return;
+        t = t.replace(/[（(][^）)]*[）)]/g, '').trim();
+        const meal = /(午餐|晚餐|早餐|下午茶|宵夜)(＋購物)?$/.test(t);
+        t = t.replace(/(午餐|晚餐|早餐|下午茶|宵夜)(＋購物)?$/, '').trim();
+        t = t.replace(/・(上午場|下午場)$/, '').replace(/(散步|購物|逛街|吃吃逛逛|休息)$/, '').replace(/^前往/, '').trim();
+        if (!t || (meal && t.length < 3)) return;
+        if (/^(午餐|晚餐|早餐|下午茶|宵夜|自由活動)$/.test(t) || seen.has(t)) return;
+        seen.add(t);
+        places.push(t);
+      });
+      return places.slice(0, 6);
+    }
+    function homeOutlineColor(theme) {
+      if (/京都|嵐山/.test(theme)) return ['#5B7F6A', '#EDF6F1'];
+      if (/天橋立|伊根/.test(theme)) return ['#4A748C', '#EEF4F8'];
+      if (/移動神戶|神戶港|明石|神戶機場回國/.test(theme)) return ['#C96A4B', '#FBEEE7'];
+      return ['#4A748C', '#EEF4F8'];
+    }
     const EDIT_PIN = '0410';
     function isEditMode() { return localStorage.getItem('kansai-edit-mode') === '1'; }
     function applyEditMode() {
@@ -2993,7 +3044,7 @@
       const oc = el.getAttribute('onclick') || '';
       const ok = el.id === 'mode-btn' || el.id === 'elder-btn' || el.id === 'sync-status-btn'
         || el.classList.contains('nav-tab')
-        || /^(selectDay|setWishCity|setWishFilter|setHotelCity|openDayRoute|jumpToWishDay|openPhotoPreview|shareTrip)/.test(oc)
+        || /^(selectDay|setWishCity|setWishFilter|setHotelCity|openDayRoute|jumpToWishDay|jumpToDay|switchTab|openPhotoPreview|shareTrip)/.test(oc)
         || oc.includes('showAllPending')
         || (el.tagName === 'INPUT' && /search/.test(el.id || ''))
         || el.closest('#pin-modal');
@@ -3169,6 +3220,32 @@
                 <div class="edit-only text-center text-[10px] underline ${isP ? 'text-[#C96A4B]' : 'text-[#5B7F6A]'} mt-1">點擊編輯</div>
               </div>
             </div>
+          </div>
+        `;
+      }).join('');
+
+      // 每日行程大綱（登機證與待訂提醒之間）
+      document.getElementById('home-outline-list').innerHTML = days.map((d, i) => {
+        const theme = String(d.subtitle || '').replace(/^Day\s*\d+\s*・\s*/, '') || '自由活動';
+        const labelParts = String(d.label || '').trim().split(/\s+/);
+        const dateText = labelParts[0] || `Day ${i + 1}`;
+        const weekText = labelParts[1] ? `週${labelParts[1]}` : '';
+        const [fg, bg] = homeOutlineColor(theme);
+        const places = homeOutlinePlaces(d);
+        const placesHtml = places.length
+          ? places.map(t => esc(t)).join('<span class="outline-arrow">→</span>')
+          : '自由活動，慢慢來就好';
+        return `
+          <div onclick="jumpToDay(${i})" class="outline-row" role="button" aria-label="查看 ${esc(dateText)} 詳細行程">
+            <div class="outline-date" style="color:${fg};background:${bg}">
+              <span class="outline-date-main">${esc(dateText)}</span>
+              <span class="outline-date-sub">${esc(weekText)}${weekText ? '・' : ''}Day ${i + 1}</span>
+            </div>
+            <div class="min-w-0 flex-1 self-center">
+              <div class="outline-theme">${esc(theme)}</div>
+              <div class="outline-places">${placesHtml}</div>
+            </div>
+            <span class="outline-chevron">›</span>
           </div>
         `;
       }).join('');
