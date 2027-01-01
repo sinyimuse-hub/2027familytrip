@@ -3578,6 +3578,31 @@
       saveData(); renderItinerary();
     }
 
+    // 依時間排序當天行程：HH:MM 用實際時間；全天最前、上午/中午/下午/晚上給概略時間；
+    // 「待定」等看不懂的時間留在原本相對位置，不被甩到最後
+    function sortDayItems(day) {
+      let lastKey = -1;
+      const keys = day.items.map(it => {
+        const t = String(it.time || '');
+        const m = t.match(/(\d{1,2}):(\d{2})/);
+        let k;
+        if (m) k = Number(m[1]) * 60 + Number(m[2]);
+        else if (t.includes('全天')) k = -1;
+        else if (/早上|上午/.test(t)) k = 9 * 60;
+        else if (t.includes('中午')) k = 12 * 60;
+        else if (t.includes('下午')) k = 14 * 60;
+        else if (t.includes('傍晚')) k = 17 * 60;
+        else if (t.includes('晚上')) k = 19 * 60;
+        else k = lastKey;
+        lastKey = k;
+        return k;
+      });
+      day.items = day.items
+        .map((it, idx) => ({ it, idx, k: keys[idx] }))
+        .sort((a, b) => a.k - b.k || a.idx - b.idx)
+        .map(x => x.it);
+    }
+
     function openItemModal(id = null) {
       if (id) {
         const it = state.data.days[state.dayIdx].items.find(i => i.id === id);
@@ -3654,6 +3679,7 @@
         const lw = state.data.wishlist.find(x => x.id === obj.wishId || x.linkedItemId === id);
         if (lw && lw.status !== 'done') lw.status = obj.pending ? 'pending' : 'normal';
       } else arr.push(obj);
+      sortDayItems(state.data.days[state.dayIdx]);
       saveData(); closeModal('item-modal'); renderAll();
       showToast(id ? '行程已更新' : '已新增行程');
     }
@@ -4005,8 +4031,7 @@ function openFlightModal(id) {
           photo: ''
         });
         w.linkedItemId = newItemId; w.linkedMode = 'new'; delete w.linkedSummary;
-        const timeKey = t => { const m = String(t || '').match(/(\d{1,2}):(\d{2})/); return m ? Number(m[1]) * 60 + Number(m[2]) : (String(t).includes('全天') ? -1 : 9999); };
-        day.items.sort((a, b) => timeKey(a.time) - timeKey(b.time));
+        sortDayItems(day);
         showToast(`已新增「${w.name}」至 ${day.label}`);
       }
       saveData();
