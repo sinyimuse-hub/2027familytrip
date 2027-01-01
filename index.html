@@ -980,14 +980,16 @@
         <div id="home-flights-list" class="grid gap-3.5"></div>
       </div>
 
-      <!-- 每日行程大綱：每天主要去哪些地方（由每日行程自動整理） -->
-      <div class="mag-card p-5">
+      <!-- 每日行程大綱：每天主要去哪些地方（由每日行程自動整理），標題跟登機證一樣放在卡片外 -->
+      <div class="space-y-3">
         <div class="flex items-center justify-between gap-2 px-1">
-          <h2 class="font-zen text-base font-bold text-[#3A3633]">🗓️ 每日行程大綱</h2>
+          <h2 class="font-zen text-base font-bold text-[#3A3633]">每日行程大綱</h2>
           <span class="text-[11px] text-[#6B645E] shrink-0">點一天看詳細行程</span>
         </div>
-        <p class="text-xs text-[#6B645E] px-1 mt-1">每天主要去這些地方，先看大綱就好，不用一頁一頁翻。</p>
-        <div id="home-outline-list" class="mt-1"></div>
+        <p class="text-xs text-[#6B645E] px-1 -mt-1.5">每天主要去這些地方，先看大綱就好，不用一頁一頁翻。</p>
+        <div class="mag-card px-5 py-2">
+          <div id="home-outline-list"></div>
+        </div>
       </div>
 
       <!-- 顯眼的「待訂」提醒區 -->
