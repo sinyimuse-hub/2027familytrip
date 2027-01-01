@@ -118,6 +118,8 @@
     body.view-mode label[for="cover-upload"],
     body.view-mode .drag-handle { display: none !important; }
     body.view-mode .edit-only { display: none !important; }
+    .drag-handle { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .drag-handle:active { cursor: grabbing; }
     body.view-mode input[type="checkbox"] { pointer-events: none; opacity: .75; }
     body.view-mode select { pointer-events: none; opacity: .8; }
     body.view-mode #mode-btn { background: #5B7F6A; color: #fff; border-color: #5B7F6A; }
@@ -1254,8 +1256,24 @@
         <input type="hidden" id="item-id" />
         <div class="grid grid-cols-2 gap-2.5">
           <div>
-            <label class="text-xs text-[#6B645E] block mb-1">時段</label>
-            <input id="item-time" class="mag-input" placeholder="09:00～11:00" required />
+            <label class="text-xs text-[#6B645E] block mb-1">時段（用選的，不用打字）</label>
+            <div class="flex items-center gap-1">
+              <input id="item-time-start" type="time" class="mag-input !px-2" value="10:00" />
+              <span class="text-[#6B645E] text-xs shrink-0">～</span>
+              <input id="item-time-end" type="time" class="mag-input !px-2" />
+            </div>
+            <select id="item-time-mode" class="mag-input mt-1.5" onchange="syncItemTimeMode()">
+              <option value="clock">準確時間（上面選，結束可留空）</option>
+              <option value="全天">全天</option>
+              <option value="上午">上午</option>
+              <option value="中午">中午</option>
+              <option value="下午">下午</option>
+              <option value="傍晚">傍晚</option>
+              <option value="晚上">晚上</option>
+              <option value="待定">待定</option>
+              <option value="custom">自訂文字…</option>
+            </select>
+            <input id="item-time-custom" class="mag-input mt-1.5 hidden" placeholder="例：集合後出發" />
           </div>
           <div>
             <label class="text-xs text-[#6B645E] block mb-1">分類</label>
@@ -1339,6 +1357,19 @@
         </div>
         <button type="submit" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold">儲存行程</button>
       </form>
+    </div>
+  </div>
+
+  <!-- 1.4 複製行程到其他天 Modal -->
+  <div id="copy-item-modal" class="modal-backdrop" onclick="backdropClose(event, 'copy-item-modal')">
+    <div class="modal-sheet anim-fade-up">
+      <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-[#EAE5DC]">
+        <h3 class="font-zen text-base font-bold">複製行程到…</h3>
+        <button onclick="closeModal('copy-item-modal')" class="mag-btn px-3 py-1 text-xs rounded-full">關閉</button>
+      </div>
+      <p id="copy-item-name" class="text-sm font-bold text-[#3A3633] mb-1"></p>
+      <p class="text-xs text-[#6B645E] mb-3">選要複製到哪一天，複製過去會自動依時間排好，原本這筆不動。</p>
+      <div id="copy-item-days" class="space-y-2"></div>
     </div>
   </div>
 
@@ -3429,7 +3460,7 @@
         ` : '';
 
         return `
-          <div class="relative flex gap-3.5">
+          <div class="relative flex gap-3.5" data-item-idx="${idx}">
             <div class="flex flex-col items-center shrink-0 pt-2">
               <input type="checkbox" ${it.done ? 'checked' : ''} onchange="toggleItemDone('${it.id}')" class="mag-check z-10" />
               ${!isLast ? `<div class="timeline-line"></div>` : ''}
@@ -3457,9 +3488,10 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mt-3 pt-2.5 border-t border-[#F0ECE4]">
                 <a href="${mapUrl}" target="_blank" rel="noopener noreferrer" class="mag-btn text-xs px-3 py-1 rounded-full text-[#4A748C]">地圖導航</a>
                 <div class="flex items-center gap-1">
+                  <button type="button" onpointerdown="startTouchDrag(event, ${idx})" title="按住拖曳排序" aria-label="拖曳排序" class="drag-handle mag-btn text-sm px-2.5 py-1 rounded-lg text-[#6B645E]">⠿</button>
                   <button onclick="moveItem(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="mag-btn text-xs px-2 py-1 rounded-lg disabled:opacity-30">↑</button>
                   <button onclick="moveItem(${idx}, 1)" ${idx === total - 1 ? 'disabled' : ''} class="mag-btn text-xs px-2 py-1 rounded-lg disabled:opacity-30">↓</button>
-                  <button onclick="copyItem('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">複製</button>
+                  <button onclick="openCopyItemModal('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">複製到…</button>
                   <button onclick="openItemModal('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg">編輯</button>
                   <button onclick="deleteItem('${it.id}')" class="mag-btn text-xs px-2.5 py-1 rounded-lg hover:text-[#C96A4B]">刪除</button>
                 </div>
@@ -3552,14 +3584,86 @@
       dragIdx = null;
       saveData(); renderItinerary();
     }
-    function copyItem(id) {
-      const items = state.data.days[state.dayIdx].items;
-      const src = items.find(i => i.id === id);
+    let copyItemId = null;
+    function openCopyItemModal(id) {
+      const src = state.data.days[state.dayIdx].items.find(i => i.id === id);
       if (!src) return;
+      copyItemId = id;
+      document.getElementById('copy-item-name').textContent = `${src.time} ${src.title}`;
+      document.getElementById('copy-item-days').innerHTML = state.data.days.map((d, i) => `
+        <button type="button" onclick="copyItemToDay(${i})" class="mag-btn w-full text-left px-4 py-3 rounded-xl text-sm ${i === state.dayIdx ? 'mag-btn-primary font-bold' : ''}">
+          ${esc(d.label)}${d.subtitle ? `・${esc(d.subtitle)}` : ''}${i === state.dayIdx ? '（同一天）' : ''}
+        </button>`).join('');
+      openModal('copy-item-modal');
+    }
+    function copyItemToDay(dayIdx) {
+      const srcDay = state.data.days[state.dayIdx];
+      const src = srcDay.items.find(i => i.id === copyItemId);
+      const target = state.data.days[dayIdx];
+      if (!src || !target) return;
       const copy = JSON.parse(JSON.stringify(src));
       copy.id = uid('it-'); delete copy.wishId; copy.done = false;
-      items.splice(items.indexOf(src) + 1, 0, copy);
-      saveData(); renderItinerary(); showToast('已複製行程');
+      if (dayIdx === state.dayIdx) target.items.splice(target.items.indexOf(src) + 1, 0, copy);
+      else { target.items.push(copy); sortDayItems(target); }
+      saveData(); closeModal('copy-item-modal'); renderAll();
+      showToast(`已複製到 ${target.label}`);
+    }
+
+    // 手機拖曳排序：按住卡片上的 ⠿ 上下拖（Pointer Events，觸控/滑鼠都行）
+    let touchDrag = null;
+    function startTouchDrag(e, idx) {
+      if (document.body.classList.contains('view-mode')) return;
+      if ((state.itinerarySearch || '').trim()) { showToast('搜尋中不能拖曳，請先清除搜尋'); return; }
+      const wrap = e.target.closest('[data-item-idx]');
+      if (!wrap) return;
+      e.preventDefault();
+      touchDrag = { idx, wrap, startY: e.clientY, handle: e.target };
+      wrap.style.opacity = '.88';
+      wrap.style.zIndex = '30';
+      wrap.style.boxShadow = '0 10px 28px rgba(58,54,51,.20)';
+      try { e.target.setPointerCapture(e.pointerId); } catch {}
+      e.target.onpointermove = onTouchDragMove;
+      e.target.onpointerup = onTouchDragEnd;
+      e.target.onpointercancel = onTouchDragEnd;
+    }
+    function onTouchDragMove(e) {
+      if (!touchDrag) return;
+      const { wrap } = touchDrag;
+      const tl = document.getElementById('itinerary-timeline');
+      if (e.clientY < 90) window.scrollBy(0, -12);
+      else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 12);
+      wrap.style.transform = `translateY(${e.clientY - touchDrag.startY}px)`;
+      const rect = wrap.getBoundingClientRect();
+      const center = rect.top + rect.height / 2;
+      const rows = [...tl.children].filter(r => r !== wrap && r.dataset && r.dataset.itemIdx !== undefined);
+      let before = null;
+      for (const r of rows) {
+        const rr = r.getBoundingClientRect();
+        if (center < rr.top + rr.height / 2) { before = r; break; }
+      }
+      const visualTop = rect.top;
+      if (before) tl.insertBefore(wrap, before); else tl.appendChild(wrap);
+      wrap.style.transform = '';
+      const layoutTop = wrap.getBoundingClientRect().top;
+      touchDrag.startY = e.clientY - (visualTop - layoutTop);
+      wrap.style.transform = `translateY(${e.clientY - touchDrag.startY}px)`;
+    }
+    function onTouchDragEnd() {
+      if (!touchDrag) return;
+      const { wrap, handle } = touchDrag;
+      touchDrag = null;
+      handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
+      wrap.style.transform = ''; wrap.style.opacity = ''; wrap.style.zIndex = ''; wrap.style.boxShadow = '';
+      const tl = document.getElementById('itinerary-timeline');
+      const order = [...tl.children]
+        .filter(r => r.dataset && r.dataset.itemIdx !== undefined)
+        .map(r => Number(r.dataset.itemIdx));
+      const items = state.data.days[state.dayIdx].items;
+      if (order.length === items.length && order.some((v, i) => v !== i)) {
+        state.data.days[state.dayIdx].items = order.map(i => items[i]);
+        saveData(); showToast('已調整順序');
+      }
+      renderItinerary();
     }
     function copyCurrentDay() {
       const src = state.data.days[state.dayIdx];
@@ -3603,13 +3707,48 @@
         .map(x => x.it);
     }
 
+    // 時段選擇器：準確時間用原生 time 選單（手機是滾輪），也可選全天/上午/下午/待定或自訂文字
+    function syncItemTimeMode() {
+      const mode = document.getElementById('item-time-mode').value;
+      const clock = mode === 'clock';
+      ['item-time-start', 'item-time-end'].forEach(id => {
+        const el = document.getElementById(id);
+        el.disabled = !clock;
+        el.style.opacity = clock ? '' : '.45';
+      });
+      document.getElementById('item-time-custom').classList.toggle('hidden', mode !== 'custom');
+    }
+    function setItemTimeFields(timeStr) {
+      const t = String(timeStr || '10:00').trim();
+      const modeEl = document.getElementById('item-time-mode');
+      const startEl = document.getElementById('item-time-start');
+      const endEl = document.getElementById('item-time-end');
+      const customEl = document.getElementById('item-time-custom');
+      const pad = s => { const [h, m] = s.split(':'); return `${String(h).padStart(2, '0')}:${m}`; };
+      const range = t.match(/^(\d{1,2}:\d{2})\s*[～~\-–]\s*(\d{1,2}:\d{2})$/);
+      const single = t.match(/^(\d{1,2}:\d{2})$/);
+      if (range) { modeEl.value = 'clock'; startEl.value = pad(range[1]); endEl.value = pad(range[2]); }
+      else if (single) { modeEl.value = 'clock'; startEl.value = pad(single[1]); endEl.value = ''; }
+      else if (['全天', '上午', '中午', '下午', '傍晚', '晚上', '待定'].includes(t)) { modeEl.value = t; }
+      else { modeEl.value = 'custom'; customEl.value = t; }
+      syncItemTimeMode();
+    }
+    function getItemTimeValue() {
+      const mode = document.getElementById('item-time-mode').value;
+      if (mode === 'custom') return document.getElementById('item-time-custom').value.trim() || '待定';
+      if (mode !== 'clock') return mode;
+      const start = document.getElementById('item-time-start').value || '10:00';
+      const end = document.getElementById('item-time-end').value;
+      return end ? `${start}～${end}` : start;
+    }
+
     function openItemModal(id = null) {
       if (id) {
         const it = state.data.days[state.dayIdx].items.find(i => i.id === id);
         if (!it) return;
         document.getElementById('item-modal-title').textContent = '編輯行程';
         document.getElementById('item-id').value = it.id;
-        document.getElementById('item-time').value = it.time;
+        setItemTimeFields(it.time);
         document.getElementById('item-cat').value = it.cat || '景點';
         document.getElementById('item-title').value = it.title;
         ensureTransportOption(it.transport);
@@ -3629,7 +3768,7 @@
       } else {
         document.getElementById('item-modal-title').textContent = '新增行程';
         document.getElementById('item-id').value = '';
-        document.getElementById('item-time').value = '10:00';
+        setItemTimeFields('10:00');
         document.getElementById('item-cat').value = '景點';
         document.getElementById('item-title').value = '';
         document.getElementById('item-transport').value = '步行';
@@ -3655,7 +3794,7 @@
       const rate = Number(state.data.trip.rate) || 0.215;
       const obj = {
         id: id || uid('it-'),
-        time: document.getElementById('item-time').value.trim(),
+        time: getItemTimeValue(),
         cat: document.getElementById('item-cat').value,
         title: document.getElementById('item-title').value.trim(),
         transport: document.getElementById('item-transport').value,
