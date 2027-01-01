@@ -1388,6 +1388,19 @@
     </div>
   </div>
 
+  <!-- 1.45 拖曳後調整時間 Modal -->
+  <div id="drag-time-modal" class="modal-backdrop" onclick="backdropClose(event, 'drag-time-modal')">
+    <div class="modal-box anim-fade-up">
+      <h3 class="font-zen text-base font-bold mb-2">要把時間改成幾點？</h3>
+      <p id="drag-time-desc" class="text-xs text-[#6B645E] leading-relaxed mb-3"></p>
+      <label class="text-xs text-[#6B645E] block mb-1">新的時間（已幫你算好建議值，可改）</label>
+      <input id="drag-time-input" type="time" class="mag-input text-center text-lg py-3" />
+      <button onclick="confirmDragTime(true)" class="mag-btn mag-btn-primary w-full py-3 text-sm font-bold mt-4">改成這個時間並儲存</button>
+      <button onclick="confirmDragTime(false)" class="mag-btn w-full py-3 text-sm mt-2">只改順序，時間不動</button>
+      <button onclick="cancelDragMove()" class="mag-btn w-full py-2.5 text-xs mt-2 text-[#6B645E]">取消這次移動</button>
+    </div>
+  </div>
+
   <!-- 1.5 編輯當日標籤 Modal -->
   <div id="day-edit-modal" class="modal-backdrop" onclick="backdropClose(event, 'day-edit-modal')">
     <div class="modal-sheet anim-fade-up">
@@ -3253,6 +3266,7 @@
     });
     function backdropClose(e, id) {
       if (e.target.id !== id) return;
+      if (id === 'drag-time-modal') { cancelDragMove(); return; }
       if (modalDirty && id !== 'pin-modal' && !confirm('有還沒儲存的內容，確定要關閉嗎？')) return;
       closeModal(id);
     }
@@ -3670,10 +3684,11 @@
       e.preventDefault();
       if (dragIdx === null || dragIdx === idx) return;
       const items = state.data.days[state.dayIdx].items;
-      const [moved] = items.splice(dragIdx, 1);
-      items.splice(idx, 0, moved);
+      const order = items.map((_, i) => i).filter(i => i !== dragIdx);
+      order.splice(idx, 0, dragIdx);
+      const dragged = dragIdx;
       dragIdx = null;
-      saveData(); renderItinerary();
+      openDragTimeModal(order, dragged);
     }
     let copyItemId = null;
     function openCopyItemModal(id) {
@@ -3700,18 +3715,35 @@
       showToast(`已複製到 ${target.label}`);
     }
 
-    // 手機拖曳排序：按住卡片上的 ⠿ 上下拖（Pointer Events，觸控/滑鼠都行）
+    // 手機拖曳排序：按住 ⠿ 上下拖。拖曳中不搬 DOM（只顯示插入線），放開才重排，
+    // 避免每幀重排版面造成卡頓/重疊。放開後跳出時間調整，因為順序最終以時間為準。
     let touchDrag = null;
+    let pendingDragOrder = null; // { order: [itemIdx...], draggedIdx }
     function startTouchDrag(e, idx) {
       if (document.body.classList.contains('view-mode')) return;
       if ((state.itinerarySearch || '').trim()) { showToast('搜尋中不能拖曳，請先清除搜尋'); return; }
       const wrap = e.target.closest('[data-item-idx]');
       if (!wrap) return;
       e.preventDefault();
-      touchDrag = { idx, wrap, startY: e.clientY, handle: e.target };
-      wrap.style.opacity = '.88';
+      const tl = document.getElementById('itinerary-timeline');
+      const rows = [...tl.children].filter(r => r.dataset && r.dataset.itemIdx !== undefined);
+      const indicator = document.createElement('div');
+      indicator.style.cssText = 'height:4px;border-radius:999px;background:#5B7F6A;margin:2px 0 2px 44px;display:none;';
+      tl.appendChild(indicator);
+      touchDrag = {
+        idx, wrap, handle: e.target, indicator,
+        startY: e.clientY, startScrollY: window.scrollY,
+        mids: rows.map(r => { const rect = r.getBoundingClientRect(); return rect.top + window.scrollY + rect.height / 2; }),
+        rowIdx: rows.map(r => Number(r.dataset.itemIdx)),
+        targetPos: rows.findIndex(r => Number(r.dataset.itemIdx) === idx),
+        raf: 0, lastY: e.clientY
+      };
+      wrap.style.position = 'relative';
       wrap.style.zIndex = '30';
-      wrap.style.boxShadow = '0 10px 28px rgba(58,54,51,.20)';
+      wrap.style.opacity = '.94';
+      wrap.style.willChange = 'transform';
+      const card = wrap.querySelector('article');
+      if (card) card.style.boxShadow = '0 14px 34px rgba(58,54,51,.25)';
       try { e.target.setPointerCapture(e.pointerId); } catch {}
       e.target.onpointermove = onTouchDragMove;
       e.target.onpointerup = onTouchDragEnd;
@@ -3719,41 +3751,106 @@
     }
     function onTouchDragMove(e) {
       if (!touchDrag) return;
-      const { wrap } = touchDrag;
-      const tl = document.getElementById('itinerary-timeline');
-      if (e.clientY < 90) window.scrollBy(0, -12);
-      else if (e.clientY > window.innerHeight - 90) window.scrollBy(0, 12);
-      wrap.style.transform = `translateY(${e.clientY - touchDrag.startY}px)`;
-      const rect = wrap.getBoundingClientRect();
-      const center = rect.top + rect.height / 2;
-      const rows = [...tl.children].filter(r => r !== wrap && r.dataset && r.dataset.itemIdx !== undefined);
-      let before = null;
-      for (const r of rows) {
-        const rr = r.getBoundingClientRect();
-        if (center < rr.top + rr.height / 2) { before = r; break; }
-      }
-      const visualTop = rect.top;
-      if (before) tl.insertBefore(wrap, before); else tl.appendChild(wrap);
-      wrap.style.transform = '';
-      const layoutTop = wrap.getBoundingClientRect().top;
-      touchDrag.startY = e.clientY - (visualTop - layoutTop);
-      wrap.style.transform = `translateY(${e.clientY - touchDrag.startY}px)`;
+      touchDrag.lastY = e.clientY;
+      if (touchDrag.raf) return;
+      touchDrag.raf = requestAnimationFrame(() => {
+        if (!touchDrag) return;
+        touchDrag.raf = 0;
+        const y = touchDrag.lastY;
+        if (y < 90) window.scrollBy(0, -14);
+        else if (y > window.innerHeight - 90) window.scrollBy(0, 14);
+        const dy = (y - touchDrag.startY) + (window.scrollY - touchDrag.startScrollY);
+        touchDrag.wrap.style.transform = `translateY(${dy}px) scale(1.01)`;
+        const centerDoc = touchDrag.mids[touchDrag.rowIdx.indexOf(touchDrag.idx)] + dy;
+        let pos = touchDrag.mids.length;
+        for (let i = 0; i < touchDrag.mids.length; i++) {
+          if (i === touchDrag.rowIdx.indexOf(touchDrag.idx)) continue;
+          if (centerDoc < touchDrag.mids[i]) { pos = i; break; }
+        }
+        touchDrag.targetPos = pos;
+        const tl = document.getElementById('itinerary-timeline');
+        const rows = [...tl.children].filter(r => r.dataset && r.dataset.itemIdx !== undefined);
+        touchDrag.indicator.style.display = 'block';
+        if (pos >= rows.length) tl.appendChild(touchDrag.indicator);
+        else tl.insertBefore(touchDrag.indicator, rows[pos]);
+      });
     }
     function onTouchDragEnd() {
       if (!touchDrag) return;
-      const { wrap, handle } = touchDrag;
+      const { wrap, handle, indicator, idx, rowIdx, targetPos } = touchDrag;
+      if (touchDrag.raf) cancelAnimationFrame(touchDrag.raf);
       touchDrag = null;
       handle.onpointermove = handle.onpointerup = handle.onpointercancel = null;
-      wrap.style.transform = ''; wrap.style.opacity = ''; wrap.style.zIndex = ''; wrap.style.boxShadow = '';
-      const tl = document.getElementById('itinerary-timeline');
-      const order = [...tl.children]
-        .filter(r => r.dataset && r.dataset.itemIdx !== undefined)
-        .map(r => Number(r.dataset.itemIdx));
+      indicator.remove();
+      wrap.style.transform = ''; wrap.style.opacity = ''; wrap.style.zIndex = ''; wrap.style.willChange = '';
+      const card = wrap.querySelector('article');
+      if (card) card.style.boxShadow = '';
+      const order = rowIdx.filter(i => i !== idx);
+      let insertAt = targetPos;
+      const fromPos = rowIdx.indexOf(idx);
+      if (insertAt > fromPos) insertAt -= 1;
+      order.splice(Math.max(0, Math.min(insertAt, order.length)), 0, idx);
+      if (order.some((v, i) => v !== rowIdx[i])) openDragTimeModal(order, idx);
+      else renderItinerary();
+    }
+
+    // 拖曳放開後問時間：建議值 = 前後兩項的中間時間
+    function parseClockMinutes(t) {
+      const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+      return m ? Number(m[1]) * 60 + Number(m[2]) : null;
+    }
+    function minutesToClock(min) {
+      min = Math.max(0, Math.min(23 * 60 + 59, Math.round(min)));
+      return `${String(Math.floor(min / 60)).padStart(2, '0')}:${String(min % 60).padStart(2, '0')}`;
+    }
+    function openDragTimeModal(order, draggedIdx) {
       const items = state.data.days[state.dayIdx].items;
-      if (order.length === items.length && order.some((v, i) => v !== i)) {
-        state.data.days[state.dayIdx].items = order.map(i => items[i]);
-        saveData(); showToast('已調整順序');
+      const dragged = items[draggedIdx];
+      const pos = order.indexOf(draggedIdx);
+      const prev = pos > 0 ? items[order[pos - 1]] : null;
+      const next = pos < order.length - 1 ? items[order[pos + 1]] : null;
+      const prevMin = prev ? parseClockMinutes(prev.time) : null;
+      const nextMin = next ? parseClockMinutes(next.time) : null;
+      let suggested;
+      if (prevMin !== null && nextMin !== null) suggested = Math.round((prevMin + nextMin) / 2 / 5) * 5;
+      else if (prevMin !== null) suggested = prevMin + 30;
+      else if (nextMin !== null) suggested = nextMin - 30;
+      else suggested = parseClockMinutes(dragged.time) ?? 10 * 60;
+      pendingDragOrder = { order, draggedIdx };
+      const where = prev && next ? `排在「${prev.time} ${prev.title}」之後、「${next.time} ${next.title}」之前`
+        : prev ? `排在「${prev.time} ${prev.title}」之後（最後一項）`
+        : next ? `排在「${next.time} ${next.title}」之前（第一項）` : '';
+      document.getElementById('drag-time-desc').textContent =
+        `「${dragged.title}」${where}。它原本的時間是 ${dragged.time}，如果不改時間，下次新增或編輯行程自動排序時會被排回原來的位置。`;
+      document.getElementById('drag-time-input').value = minutesToClock(suggested);
+      renderItineraryPreview(order);
+      openModal('drag-time-modal');
+    }
+    function renderItineraryPreview(order) {
+      const day = state.data.days[state.dayIdx];
+      const backup = day.items;
+      day.items = order.map(i => backup[i]);
+      renderItinerary();
+      day.items = backup;
+    }
+    function confirmDragTime(changeTime) {
+      if (!pendingDragOrder) { closeModal('drag-time-modal'); return; }
+      const { order, draggedIdx } = pendingDragOrder;
+      pendingDragOrder = null;
+      const day = state.data.days[state.dayIdx];
+      const dragged = day.items[draggedIdx];
+      day.items = order.map(i => day.items[i]);
+      if (changeTime) {
+        const v = document.getElementById('drag-time-input').value;
+        if (v) dragged.time = v;
+        sortDayItems(day);
       }
+      saveData(); closeModal('drag-time-modal'); renderAll();
+      showToast(changeTime ? `已移到 ${dragged.time}` : '已調整順序（時間未改）');
+    }
+    function cancelDragMove() {
+      pendingDragOrder = null;
+      closeModal('drag-time-modal');
       renderItinerary();
     }
     function copyCurrentDay() {
