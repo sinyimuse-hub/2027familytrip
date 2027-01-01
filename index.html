@@ -1278,17 +1278,28 @@
             <label class="text-xs text-[#6B645E] block mb-1">交通方式</label>
             <select id="item-transport" class="mag-input">
               <option value="步行">步行</option>
+              <option value="計程車">計程車</option>
+              <option value="地鐵">地鐵</option>
               <option value="JR">JR</option>
               <option value="阪神">阪神</option>
               <option value="Port Liner">Port Liner</option>
-              <option value="地鐵">地鐵</option>
+              <option value="巴士">巴士</option>
               <option value="纜車">纜車</option>
+              <option value="小火車">小火車</option>
+              <option value="遊船">遊船</option>
               <option value="飛機">飛機</option>
+              <option value="其他">其他</option>
             </select>
           </div>
           <div>
-            <label class="text-xs text-[#6B645E] block mb-1">費用 (JPY)</label>
-            <input id="item-cost" type="number" min="0" class="mag-input" value="0" />
+            <label class="text-xs text-[#6B645E] block mb-1">費用</label>
+            <div class="flex gap-1.5">
+              <input id="item-cost" type="number" min="0" class="mag-input" value="0" />
+              <select id="item-cost-currency" class="mag-input !w-[104px] shrink-0">
+                <option value="JPY">日圓 ¥</option>
+                <option value="TWD">台幣 NT$</option>
+              </select>
+            </div>
           </div>
         </div>
         <div class="flex items-center gap-5 py-1">
@@ -2926,6 +2937,23 @@
 
     function fmt(n) { return Math.round(Number(n) || 0).toLocaleString('zh-TW'); }
     function toTWD(n) { return Math.round((Number(n) || 0) * (Number(state.data.trip.rate) || 0.215)); }
+    // 行程費用：cost 一律存日圓（總額計算不變），用台幣輸入時另外記原金額顯示
+    function itemCostHtml(it) {
+      if (!(Number(it.cost) > 0)) return '';
+      if (it.costCurrency === 'TWD' && Number(it.costOrig) > 0) {
+        return `NT$${fmt(it.costOrig)} <span class="text-[11px] font-normal text-[#6B645E]">(¥${fmt(it.cost)})</span>`;
+      }
+      return `¥${fmt(it.cost)} <span class="text-[11px] font-normal text-[#6B645E]">(NT$${fmt(toTWD(it.cost))})</span>`;
+    }
+    // 編輯舊行程時保留不在下拉清單裡的交通方式（如「地鐵＋JR」），避免存檔時被洗掉
+    function ensureTransportOption(value) {
+      const sel = document.getElementById('item-transport');
+      if (value && ![...sel.options].some(o => o.value === value)) {
+        const opt = document.createElement('option');
+        opt.value = value; opt.textContent = value;
+        sel.appendChild(opt);
+      }
+    }
     function esc(s) {
       return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
@@ -3407,7 +3435,7 @@
                   ${it.pending ? `<span class="mag-badge badge-terra-solid">待訂</span>` : ''}
                   ${it.wishId ? `<span class="mag-badge badge-blue">願望清單</span>` : ''}
                 </div>
-                ${it.cost > 0 ? `<span class="font-zen text-xs font-bold text-[#3A3633]">¥${fmt(it.cost)} <span class="text-[11px] font-normal text-[#6B645E]">(NT$${fmt(toTWD(it.cost))})</span></span>` : ''}
+                ${it.cost > 0 ? `<span class="font-zen text-xs font-bold text-[#3A3633]">${itemCostHtml(it)}</span>` : ''}
               </div>
 
               <h3 class="text-base font-bold leading-snug ${it.done ? 'line-through text-[#6B645E]' : 'text-[#3A3633]'}">${esc(it.title)}</h3>
@@ -3549,8 +3577,10 @@
         document.getElementById('item-time').value = it.time;
         document.getElementById('item-cat').value = it.cat || '景點';
         document.getElementById('item-title').value = it.title;
+        ensureTransportOption(it.transport);
         document.getElementById('item-transport').value = it.transport || '步行';
-        document.getElementById('item-cost').value = it.cost || 0;
+        document.getElementById('item-cost-currency').value = it.costCurrency === 'TWD' ? 'TWD' : 'JPY';
+        document.getElementById('item-cost').value = (it.costCurrency === 'TWD' && it.costOrig) ? it.costOrig : (it.cost || 0);
         document.getElementById('item-must').checked = !!it.must;
         document.getElementById('item-pending').checked = !!it.pending;
         document.getElementById('item-note').value = it.note || '';
@@ -3568,6 +3598,7 @@
         document.getElementById('item-cat').value = '景點';
         document.getElementById('item-title').value = '';
         document.getElementById('item-transport').value = '步行';
+        document.getElementById('item-cost-currency').value = 'JPY';
         document.getElementById('item-cost').value = 0;
         document.getElementById('item-must').checked = false;
         document.getElementById('item-pending').checked = false;
@@ -3584,13 +3615,18 @@
       const id = document.getElementById('item-id').value;
       const arr = state.data.days[state.dayIdx].items;
       const existing = id ? arr.find(i => i.id === id) : null;
+      const costOrig = Number(document.getElementById('item-cost').value) || 0;
+      const costCurrency = document.getElementById('item-cost-currency').value === 'TWD' ? 'TWD' : 'JPY';
+      const rate = Number(state.data.trip.rate) || 0.215;
       const obj = {
         id: id || uid('it-'),
         time: document.getElementById('item-time').value.trim(),
         cat: document.getElementById('item-cat').value,
         title: document.getElementById('item-title').value.trim(),
         transport: document.getElementById('item-transport').value,
-        cost: Number(document.getElementById('item-cost').value) || 0,
+        cost: costCurrency === 'TWD' ? Math.round(costOrig / rate) : costOrig,
+        costCurrency,
+        costOrig,
         must: document.getElementById('item-must').checked,
         pending: document.getElementById('item-pending').checked,
         done: existing ? existing.done : false,
