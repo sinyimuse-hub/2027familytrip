@@ -3380,7 +3380,7 @@
         const active = i === state.dayIdx;
         const hasPending = d.items.some(it => it.pending);
         const cls = active ? (hasPending ? 'day-pill active-pending' : 'day-pill active') : 'day-pill';
-        return `<button onclick="selectDay(${i})" class="${cls}">${esc(d.label)}${active ? ' <span onclick="event.stopPropagation(); openDayEditModal()" title="編輯這天的標籤" class="opacity-80 hover:opacity-100">✎</span>' : ''}</button>`;
+        return `<button onclick="selectDay(${i})" class="${cls}">${esc(d.label)}${active ? ' <span onclick="event.stopPropagation(); openDayEditModal()" title="編輯這天的標籤" class="edit-only opacity-80 hover:opacity-100">✎</span>' : ''}</button>`;
       }).join('');
 
       const day = days[state.dayIdx];
