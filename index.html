@@ -1940,7 +1940,9 @@
         const changed = {};
         SECTION_KEYS.forEach(k => {
           const json = JSON.stringify(data[k]);
-          if (json !== lastSectionJson[k]) changed[k] = data[k];
+          // 經 JSON 來回清掉 undefined 欄位（如新行程的 wishId），Firestore 不接受 undefined，
+          // 直接傳原物件會讓整批寫入失敗、重新整理後新增的行程就消失
+          if (json !== lastSectionJson[k]) changed[k] = JSON.parse(json);
         });
         if (Object.keys(changed).length === 0) { setSyncBadge('online', '已連線同步'); return; }
         setSyncBadge('syncing', '同步中');
@@ -1975,6 +1977,14 @@
         }
       }
     };
+
+    // 離開/重新整理前把還在等 debounce 的變更立刻送出，避免剛新增就重新整理被雲端舊資料蓋掉
+    window.addEventListener('pagehide', () => {
+      if (pushTimer && latestData) {
+        clearTimeout(pushTimer); pushTimer = null;
+        window.__cloudSync.pushNow(latestData);
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
       setTimeout(() => window.__cloudSync.init(), 200);
@@ -3634,9 +3644,9 @@
         links: document.getElementById('item-links').value.trim(),
         shopping: document.getElementById('item-shopping').value.trim(),
         shoppingDone: existing?.shoppingDone || {},
-        wishId: existing?.wishId,
         photo: itemPhotoDraft || ''
       };
+      if (existing?.wishId) obj.wishId = existing.wishId;
       if (id) {
         const idx = arr.findIndex(i => i.id === id);
         if (idx !== -1) arr[idx] = obj;
